@@ -1,16 +1,16 @@
 ---
 import SectionHead from './SectionHead.astro';
-import { education, certifications, type Credential } from '../data/site';
+import { education, certifications, educationCopy, ui, type Credential } from '../data/site';
 
 const columns: { title: string; items: Credential[] }[] = [
-  { title: 'Education', items: education },
-  { title: 'Certifications', items: certifications },
+  { title: ui.educationHeading, items: education },
+  { title: ui.certificationsHeading, items: certifications },
 ].filter((c) => c.items.length > 0);
 ---
 
 <section class="section section--paper edu" id="education" aria-labelledby="education-title">
   <div class="wrap">
-    <SectionHead index={5} id="education" label="Education" title="Education &" italic="certifications" />
+    <SectionHead id="education" copy={educationCopy} />
 
     <div class="edu__grid">
       {
@@ -21,8 +21,8 @@ const columns: { title: string; items: Credential[] }[] = [
             </h3>
             <ol>
               {col.items.map((item, i) => (
-                <li class="cred" data-reveal style={`--d:${i}`}>
-                  <p class="cred__period mono">{item.period}</p>
+                <li class:list={['cred', { 'cred--undated': !item.period }]} data-reveal style={`--d:${i}`}>
+                  {item.period && <p class="cred__period mono">{item.period}</p>}
                   <div>
                     <h4 class="cred__title serif">{item.title}</h4>
                     <p class="cred__inst label">{item.institution}</p>
@@ -57,6 +57,10 @@ const columns: { title: string; items: Credential[] }[] = [
     gap: var(--s-4);
     padding-block: var(--s-5);
     border-bottom: 1px solid var(--line);
+  }
+
+  .cred--undated {
+    grid-template-columns: 1fr;
   }
 
   .cred__period {

@@ -1,48 +1,56 @@
 ---
 import { Image } from 'astro:assets';
 import SectionHead from './SectionHead.astro';
-import { about, photos } from '../data/site';
+import { about, photos, ui } from '../data/site';
 ---
 
 <section class="section about" id="about" aria-labelledby="about-title">
   <div class="wrap">
-    <SectionHead index={1} id="about" label="About" title="In my" italic="own words" />
+    <SectionHead id="about" copy={about} />
 
     <div class="about__grid">
-      <blockquote class="about__statement serif" data-reveal data-words>
-        <p>{about.statement}</p>
-      </blockquote>
+      {about.statement && (
+        <blockquote class="about__statement serif" data-reveal data-words>
+          <p>{about.statement}</p>
+        </blockquote>
+      )}
 
+      {photos.about && (
       <figure class="about__photo">
-        <div class="about__frame" data-reveal="unveil">
-          <Image
-            src={photos.about.src}
-            alt={photos.about.alt}
-            widths={[320, 480, 736]}
-            sizes="(max-width: 700px) 70vw, 26vw"
-            class="photo"
-            data-drift="0.1"
-          />
-        </div>
-      </figure>
+          <div class="about__frame" data-reveal="unveil">
+            <Image
+              src={photos.about.src}
+              alt={photos.about.alt}
+              widths={[320, 480, 736]}
+              sizes="(max-width: 700px) 70vw, 26vw"
+              class="photo"
+              data-drift="0.1"
+            />
+          </div>
+        </figure>
+      )}
 
       <div class="about__body">
         {about.paragraphs.map((p, i) => <p data-reveal style={`--d:${i}`}>{p}</p>)}
       </div>
 
       <div class="about__lists">
-        <div data-reveal>
-          <h3 class="label">Areas of interest</h3>
-          <ul class="about__interests">
-            {about.interests.map((item) => <li class="serif">{item}</li>)}
-          </ul>
-        </div>
-        <div data-reveal style="--d:1">
-          <h3 class="label">Off the clock</h3>
-          <ul class="about__off mono">
-            {about.offDuty.map((item) => <li>{item}</li>)}
-          </ul>
-        </div>
+        {about.interests.length > 0 && (
+          <div data-reveal>
+            {ui.interestsHeading && <h3 class="label">{ui.interestsHeading}</h3>}
+            <ul class="about__interests">
+              {about.interests.map((item) => <li class="serif">{item}</li>)}
+            </ul>
+          </div>
+        )}
+        {about.offDuty.length > 0 && (
+          <div data-reveal style="--d:1">
+            {ui.asideHeading && <h3 class="label">{ui.asideHeading}</h3>}
+            <ul class="about__off mono">
+              {about.offDuty.map((item) => <li>{item}</li>)}
+            </ul>
+          </div>
+        )}
       </div>
     </div>
   </div>

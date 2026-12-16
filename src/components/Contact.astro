@@ -2,31 +2,36 @@
 import { Image } from 'astro:assets';
 import Button from './Button.astro';
 import Phase from './Phase.astro';
-import { person, photos } from '../data/site';
+import { person, photos, contactCopy, ui, sections } from '../data/site';
+import { phaseFor } from '../lib/phase';
 ---
 
 <section class="section contact" id="contact" aria-labelledby="contact-title">
   <div class="wrap contact__grid">
     <div class="contact__main">
       <p class="contact__meta" data-reveal>
-        <Phase class="contact__num" lit={1} />
-        <span class="label">Contact</span>
+        <Phase class="contact__num" lit={phaseFor(sections.length - 1, sections.length)} />
+        <span class="label">{contactCopy.label}</span>
       </p>
 
       <h2 class="contact__title serif" id="contact-title">
-        <span data-reveal="mask" data-slide="0.08">Say</span>
-        <em data-reveal="mask" data-slide="-0.08" style="--d:1">hello.</em>
+        <span data-reveal="mask" data-slide="0.08">{contactCopy.title}</span>
+        {contactCopy.italic && <em data-reveal="mask" data-slide="-0.08" style="--d:1">{contactCopy.italic}</em>}
       </h2>
 
-      <p class="contact__lede" data-reveal style="--d:2">
-        {person.contactNote}
-      </p>
+      {person.contactNote && (
+        <p class="contact__lede" data-reveal style="--d:2">
+          {person.contactNote}
+        </p>
+      )}
 
+      {person.email && (
       <div class="contact__mail" data-reveal style="--d:3">
         <a class="contact__email serif" href={`mailto:${person.email}`} data-cursor-text="Write">{person.email}</a>
-        <Button icon="copy" size="sm" data-copy={person.email}><span data-copy-label>Copy address</span></Button>
+        <Button icon="copy" size="sm" data-copy={person.email}><span data-copy-label>{ui.copyLabel}</span></Button>
         <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
       </div>
+      )}
 
       <ul class="contact__social" data-reveal style="--d:4">
         {
@@ -44,7 +49,7 @@ import { person, photos } from '../data/site';
           person.resume && (
             <li>
               <a class="arrow-link" href={person.resume} download>
-                <span class="label">Download CV</span>
+                <span class="label">{ui.resumeLabel}</span>
                 <span class="arrow" aria-hidden="true">&darr;</span>
               </a>
             </li>
@@ -53,6 +58,7 @@ import { person, photos } from '../data/site';
       </ul>
     </div>
 
+    {photos.contact && (
     <figure class="contact__photo">
       <div class="contact__frame" data-reveal="unveil">
       <Image
@@ -65,6 +71,7 @@ import { person, photos } from '../data/site';
       />
       </div>
     </figure>
+    )}
   </div>
 </section>
 

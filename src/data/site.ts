@@ -2,22 +2,27 @@
  * ---------------------------------------------------------------------------
  *  SITE CONTENT
  * ---------------------------------------------------------------------------
- *  Every piece of personal information on the site lives in this file.
- *  Components only read from here, so replacing the placeholders below with
- *  real resume content is the only step needed to personalise the site.
+ *  All words and pictures on the site live in the JSON files in
+ *  src/data/content/, one per section. They are edited from the admin page
+ *  at /admin (see public/admin/config.yml), so no code needs to change to
+ *  add, edit or remove anything.
  *
- *  Placeholder values are written in plain words ("Role Title",
- *  "Company Name") so they are easy to spot and search for.
+ *  This module only reads those files, resolves photo paths to optimised
+ *  images and works out which sections have something to show.
  *
  *  Style rules for copy: no em dashes, no emoji, no invented metrics.
  * ---------------------------------------------------------------------------
  */
 
 import type { ImageMetadata } from 'astro';
-import moon from '../assets/photos/moon.jpg';
-import lily from '../assets/photos/lily.jpg';
-import signal from '../assets/photos/signal.jpg';
-import fireworks from '../assets/photos/fireworks.jpg';
+import siteFile from './content/site.json';
+import aboutFile from './content/about.json';
+import experienceFile from './content/experience.json';
+import workFile from './content/work.json';
+import skillsFile from './content/skills.json';
+import educationFile from './content/education.json';
+import recognitionFile from './content/recognition.json';
+import contactFile from './content/contact.json';
 
 /* ----------------------------------------------------------------- types */
 
@@ -43,7 +48,8 @@ export interface Role {
 
 export interface Project {
   title: string;
-  year: string;
+  /** Optional: a year or a status such as "In progress". */
+  year?: string;
   kind: string;
   summary: string;
   contributions: string[];
@@ -62,7 +68,7 @@ export interface SkillGroup {
 export interface Credential {
   title: string;
   institution: string;
-  period: string;
+  period?: string;
   detail?: string;
 }
 
@@ -72,39 +78,122 @@ export interface Milestone {
   detail: string;
 }
 
+export interface SectionCopy {
+  navLabel: string;
+  label: string;
+  title: string;
+  italic?: string;
+}
+
+/* ---------------------------------------------------------------- helpers */
+
+/** Every uploaded photo, keyed by the path the admin stores ("/src/assets/photos/name.jpg"). */
+const library = import.meta.glob<ImageMetadata>('/src/assets/photos/*.{jpg,jpeg,png,webp,avif,JPG,JPEG,PNG}', {
+  eager: true,
+  import: 'default',
+});
+
+type RawImage = { src?: string; alt?: string } | undefined | null;
+
+function photo(raw: RawImage): Photo | undefined {
+  if (!raw?.src) return undefined;
+  const key = raw.src.startsWith('/') ? raw.src : `/${raw.src}`;
+  const src = library[key];
+  if (!src) {
+    console.warn(`[content] Photo not found: ${raw.src}`);
+    return undefined;
+  }
+  return { src, alt: raw.alt ?? '' };
+}
+
+const text = (v: unknown) => (typeof v === 'string' ? v.trim() : '');
+const list = <T>(v: T[] | undefined | null): T[] => (Array.isArray(v) ? v : []);
+const strings = (v: unknown) => list(v as string[]).map(text).filter(Boolean);
+/**
+ * Content is edited from the admin page, so every address is checked before it
+ * reaches a link: only web links, email links and this site's own files pass.
+ * Anything else (for example a "javascript:" link) is dropped with a warning.
+ */
+function safeUrl(raw: unknown): string {
+  const v = text(raw);
+  if (!v) return '';
+  if (/^\/(?![\/\\])/.test(v)) return v;
+  try {
+    const url = new URL(v);
+    if (['https:', 'http:', 'mailto:'].includes(url.protocol)) return url.href;
+  } catch {
+    // Not a full address.
+  }
+  console.warn(`[content] Link "${v}" was skipped: use a full https:// address.`);
+  return '';
+}
+
+function safeEmail(raw: unknown): string {
+  const v = text(raw);
+  if (!v) return '';
+  if (/^[^\s@<>"'()]+@[^\s@<>"'()]+\.[^\s@<>"'()]+$/.test(v)) return v;
+  console.warn(`[content] Email "${v}" was skipped: it does not look like an email address.`);
+  return '';
+}
+
+const links = (v: unknown): Link[] =>
+  list(v as Link[])
+    .map((l) => ({ label: text(l?.label), href: safeUrl(l?.href) }))
+    .filter((l) => l.label && l.href);
+
+const copyOf = (f: { navLabel?: string; label?: string; title?: string; italic?: string }): SectionCopy => ({
+  navLabel: text(f.navLabel) || text(f.label),
+  label: text(f.label),
+  title: text(f.title),
+  italic: text(f.italic) || undefined,
+});
+
 /* --------------------------------------------------------------- identity */
 
 export const person = {
-  firstName: 'Kavya',
-  lastName: 'Surname',
-  role: 'Role Title',
-  /** Short qualifier shown beside the role, e.g. a discipline or focus. */
-  focus: 'Field or Specialism',
-  location: 'City, Country',
-  /** One concrete sentence: what you do and for whom. */
-  intro:
-    'Introduction placeholder. One clear sentence on what you make, the problems you work on and the people you make it for.',
-  email: 'hello@example.com',
-  /** Short line above the email address in the contact section. */
-  contactNote: 'Contact note placeholder. Say what you are open to, such as roles or collaborations. Email is the quickest way to reach me.',
-  socials: [
-    { label: 'LinkedIn', href: 'https://www.linkedin.com/' },
-    { label: 'GitHub', href: 'https://github.com/' },
-    { label: 'Instagram', href: 'https://www.instagram.com/' },
-  ] satisfies Link[],
-  /** Optional CV file placed in /public, e.g. '/cv.pdf'. Leave empty to hide. */
-  resume: '',
+  firstName: text(siteFile.firstName),
+  lastName: text(siteFile.lastName),
+  role: text(siteFile.role),
+  focus: text(siteFile.focus),
+  location: text(siteFile.location),
+  intro: text(siteFile.intro),
+  email: safeEmail(contactFile.email),
+  contactNote: text(contactFile.note),
+  socials: links(contactFile.socials),
+  /** CV uploaded from the admin page, served from /files. Empty hides the link. */
+  resume: safeUrl(contactFile.resume),
 };
 
-export const fullName = `${person.firstName} ${person.lastName}`;
+export const fullName = [person.firstName, person.lastName].filter(Boolean).join(' ');
+
+/** Small pieces of interface text that are editable too. */
+export const ui = {
+  editionLabel: text(siteFile.editionLabel),
+  locationLabel: text(siteFile.locationLabel),
+  primaryButton: text(siteFile.primaryButton) || 'Selected work',
+  secondaryButton: text(siteFile.secondaryButton) || 'Get in touch',
+  footerNote: text(siteFile.footerNote),
+  copyLabel: text(contactFile.copyLabel) || 'Copy address',
+  resumeLabel: text(contactFile.resumeLabel) || 'Download CV',
+  interestsHeading: text(aboutFile.interestsHeading),
+  asideHeading: text(aboutFile.asideHeading),
+  contributionsHeading: text(workFile.contributionsHeading) || 'Contribution',
+  toolsHeading: text(workFile.toolsHeading) || 'Tools',
+  educationHeading: text(educationFile.educationHeading) || 'Education',
+  certificationsHeading: text(educationFile.certificationsHeading) || 'Certifications',
+};
 
 /* ------------------------------------------------------------------ meta */
 
 export const meta = {
-  title: `${fullName}, ${person.role}`,
-  description: `Portfolio of ${fullName}, ${person.role}. Selected work, experience, skills and contact details.`,
+  title: [fullName, person.role].filter(Boolean).join(', '),
+  description:
+    text(siteFile.seoDescription) ||
+    `Portfolio of ${fullName}${person.role ? `, ${person.role}` : ''}. Selected work, experience, skills and contact details.`,
   /** Used in the footer copyright line. */
-  since: 2026,
+  since: Number.parseInt(text(siteFile.edition), 10) || new Date().getFullYear(),
+  /** Shown in the hero ("Edition 2026"). */
+  edition: text(siteFile.edition),
   /** Two-letter language code for <html lang>. */
   lang: 'en',
 };
@@ -112,183 +201,103 @@ export const meta = {
 /* ---------------------------------------------------------------- photos */
 
 export const photos = {
-  hero: {
-    src: moon,
-    alt: 'Hand-painted full moon in grey and bone tones on a black canvas',
-  },
-  about: {
-    src: lily,
-    alt: 'Two pale pink lilies with rain drops, photographed at night',
-  },
-  achievements: {
-    src: fireworks,
-    alt: 'Gold fireworks bursting against a black night sky',
-  },
-  contact: {
-    src: signal,
-    alt: 'A red traffic light with a heart-shaped lamp beside a glowing street lantern at night',
-  },
-} satisfies Record<string, Photo>;
-
-/* ----------------------------------------------------------------- about */
-
-export const about = {
-  /** Large pull quote. A personal belief or working principle. */
-  statement: 'A short working philosophy goes here, in one or two lines that sound like you.',
-  paragraphs: [
-    'Background placeholder. Where you started, what you studied and what pulled you into this field.',
-    'Approach placeholder. How you work, what you care about in a project and what people can expect when they work with you.',
-  ],
-  interests: ['Area of interest', 'Area of interest', 'Area of interest', 'Area of interest'],
-  /** Small, human details shown as a side note. Keep them true. */
-  offDuty: ['Something you do away from work', 'Something you collect or make', 'Something you are learning'],
+  hero: photo(siteFile.heroImage),
+  about: photo(aboutFile.image),
+  achievements: photo(recognitionFile.image),
+  contact: photo(contactFile.image),
 };
 
-/* ------------------------------------------------------------ experience */
+/* -------------------------------------------------------------- sections */
 
-export const experience: Role[] = [
-  {
-    role: 'Role Title',
-    company: 'Company Name',
-    location: 'City',
-    start: 'Mon 2024',
-    end: 'Present',
-    summary: 'One line on the team, the product and your remit.',
-    contributions: [
-      'Responsibility or contribution placeholder, written as an action and its result.',
-      'Responsibility or contribution placeholder.',
-      'Responsibility or contribution placeholder.',
-    ],
-  },
-  {
-    role: 'Role Title',
-    company: 'Company Name',
-    location: 'City',
-    start: 'Mon 2022',
-    end: 'Mon 2024',
-    summary: 'One line on the team, the product and your remit.',
-    contributions: [
-      'Responsibility or contribution placeholder.',
-      'Responsibility or contribution placeholder.',
-    ],
-  },
-  {
-    role: 'Role Title',
-    company: 'Company Name',
-    location: 'City',
-    start: 'Mon 2021',
-    end: 'Mon 2022',
-    summary: 'One line on the team, the product and your remit.',
-    contributions: ['Responsibility or contribution placeholder.', 'Responsibility or contribution placeholder.'],
-  },
-];
+export const about = {
+  ...copyOf(aboutFile),
+  statement: text(aboutFile.statement),
+  paragraphs: strings(aboutFile.paragraphs),
+  interests: strings(aboutFile.interests),
+  offDuty: strings(aboutFile.aside),
+};
 
-/* -------------------------------------------------------------- projects */
+export const experienceCopy = copyOf(experienceFile);
+export const experience: Role[] = list(experienceFile.items as Role[])
+  .filter((r) => text(r?.role) || text(r?.company))
+  .map((r) => ({
+    role: text(r.role),
+    company: text(r.company),
+    location: text(r.location) || undefined,
+    start: text(r.start),
+    end: text(r.end),
+    summary: text(r.summary),
+    contributions: strings(r.contributions),
+  }));
 
-export const projects: Project[] = [
-  {
-    title: 'Project Title One',
-    year: '2025',
-    kind: 'Project type',
-    summary: 'Project description placeholder. The problem, who it was for and what changed because of it.',
-    contributions: ['Key contribution placeholder.', 'Key contribution placeholder.', 'Key contribution placeholder.'],
-    tools: ['Tool', 'Tool', 'Tool'],
-    links: [
-      { label: 'Live site', href: 'https://example.com/' },
-      { label: 'Source', href: 'https://github.com/' },
-    ],
-  },
-  {
-    title: 'Project Title Two',
-    year: '2024',
-    kind: 'Project type',
-    summary: 'Project description placeholder. The problem, who it was for and what changed because of it.',
-    contributions: ['Key contribution placeholder.', 'Key contribution placeholder.'],
-    tools: ['Tool', 'Tool', 'Tool', 'Tool'],
-    links: [{ label: 'Case study', href: 'https://example.com/' }],
-  },
-  {
-    title: 'Project Title Three',
-    year: '2024',
-    kind: 'Project type',
-    summary: 'Project description placeholder. The problem, who it was for and what changed because of it.',
-    contributions: ['Key contribution placeholder.', 'Key contribution placeholder.'],
-    tools: ['Tool', 'Tool'],
-    links: [{ label: 'Source', href: 'https://github.com/' }],
-  },
-  {
-    title: 'Project Title Four',
-    year: '2023',
-    kind: 'Project type',
-    summary: 'Project description placeholder. The problem, who it was for and what changed because of it.',
-    contributions: ['Key contribution placeholder.', 'Key contribution placeholder.'],
-    tools: ['Tool', 'Tool', 'Tool'],
-    links: [{ label: 'Live site', href: 'https://example.com/' }],
-  },
-];
+export const workCopy = copyOf(workFile);
+type RawProject = Omit<Project, 'image'> & { image?: RawImage };
+export const projects: Project[] = list(workFile.items as RawProject[])
+  .filter((p) => text(p?.title))
+  .map((p) => ({
+    title: text(p.title),
+    year: text(p.year) || undefined,
+    kind: text(p.kind),
+    summary: text(p.summary),
+    contributions: strings(p.contributions),
+    tools: strings(p.tools),
+    links: links(p.links),
+    image: photo(p.image),
+  }));
 
-/* ---------------------------------------------------------------- skills */
+export const skillsCopy = copyOf(skillsFile);
+export const skills: SkillGroup[] = list(skillsFile.groups as SkillGroup[])
+  .filter((g) => text(g?.name))
+  .map((g) => ({ name: text(g.name), note: text(g.note), items: strings(g.items) }));
 
-export const skills: SkillGroup[] = [
-  {
-    name: 'Category One',
-    note: 'One line on how you use this group of skills.',
-    items: ['Skill', 'Skill', 'Skill', 'Skill', 'Skill'],
-  },
-  {
-    name: 'Category Two',
-    note: 'One line on how you use this group of skills.',
-    items: ['Skill', 'Skill', 'Skill', 'Skill'],
-  },
-  {
-    name: 'Category Three',
-    note: 'One line on how you use this group of skills.',
-    items: ['Skill', 'Skill', 'Skill', 'Skill'],
-  },
-  {
-    name: 'Category Four',
-    note: 'One line on how you use this group of skills.',
-    items: ['Skill', 'Skill', 'Skill'],
-  },
-];
+export const educationCopy = copyOf(educationFile);
+const credentials = (v: unknown): Credential[] =>
+  list(v as Credential[])
+    .filter((c) => text(c?.title))
+    .map((c) => ({
+      title: text(c.title),
+      institution: text(c.institution),
+      period: text(c.period) || undefined,
+      detail: text(c.detail) || undefined,
+    }));
+export const education = credentials(educationFile.education);
+export const certifications = credentials(educationFile.certifications);
 
-/* ------------------------------------------------------------- education */
+export const recognitionCopy = copyOf(recognitionFile);
+export const achievements: Milestone[] = list(recognitionFile.items as Milestone[])
+  .filter((m) => text(m?.title))
+  .map((m) => ({ year: text(m.year), title: text(m.title), detail: text(m.detail) }));
 
-export const education: Credential[] = [
-  {
-    title: 'Degree Name',
-    institution: 'University Name',
-    period: '2018 to 2022',
-    detail: 'Specialisation, thesis or honours placeholder.',
-  },
-  {
-    title: 'Qualification Name',
-    institution: 'School or Institution',
-    period: '2016 to 2018',
-  },
-];
-
-export const certifications: Credential[] = [
-  { title: 'Certification Name', institution: 'Issuing Body', period: '2024' },
-  { title: 'Certification Name', institution: 'Issuing Body', period: '2023' },
-];
-
-/* ---------------------------------------------------------- achievements */
-
-export const achievements: Milestone[] = [
-  { year: '2025', title: 'Award or recognition', detail: 'Who awarded it and what it was for.' },
-  { year: '2024', title: 'Publication, talk or competition', detail: 'Where it appeared and your part in it.' },
-  { year: '2023', title: 'Milestone placeholder', detail: 'A short line of context.' },
-];
+export const contactCopy = copyOf(contactFile);
 
 /* ------------------------------------------------------------ navigation */
 
+const on = (f: { show?: boolean }) => f.show !== false;
+
+/**
+ * Sections that have something to show, in page order. A section is left out
+ * when it is switched off in the admin or all of its lists are empty; the
+ * navigation, scroll rail and moon-phase markers follow automatically.
+ */
 export const sections = [
-  { id: 'about', label: 'About' },
-  { id: 'experience', label: 'Experience' },
-  { id: 'work', label: 'Work' },
-  { id: 'skills', label: 'Skills' },
-  { id: 'education', label: 'Education' },
-  { id: 'recognition', label: 'Recognition' },
-  { id: 'contact', label: 'Contact' },
-] as const;
+  { id: 'about', label: about.navLabel, visible: on(aboutFile) && Boolean(about.statement || about.paragraphs.length) },
+  { id: 'experience', label: experienceCopy.navLabel, visible: on(experienceFile) && experience.length > 0 },
+  { id: 'work', label: workCopy.navLabel, visible: on(workFile) && projects.length > 0 },
+  { id: 'skills', label: skillsCopy.navLabel, visible: on(skillsFile) && skills.length > 0 },
+  {
+    id: 'education',
+    label: educationCopy.navLabel,
+    visible: on(educationFile) && education.length + certifications.length > 0,
+  },
+  { id: 'recognition', label: recognitionCopy.navLabel, visible: on(recognitionFile) && achievements.length > 0 },
+  { id: 'contact', label: contactCopy.navLabel, visible: true },
+]
+  .filter((s) => s.visible)
+  .map(({ id, label }) => ({ id, label }));
+
+export type SectionId = 'about' | 'experience' | 'work' | 'skills' | 'education' | 'recognition' | 'contact';
+
+export const isVisible = (id: SectionId) => sections.some((s) => s.id === id);
+
+/** Position of a section among the visible ones, for its moon-phase marker. */
+export const sectionIndex = (id: SectionId) => sections.findIndex((s) => s.id === id);

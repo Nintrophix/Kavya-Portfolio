@@ -1,28 +1,28 @@
 ---
 import { Image } from 'astro:assets';
 import Button from './Button.astro';
-import { person, photos, meta } from '../data/site';
+import { person, photos, meta, ui, isVisible } from '../data/site';
 ---
 
 <section class="hero" aria-labelledby="hero-name">
   <div class="wrap hero__grid">
     <p class="hero__meta" data-reveal>
-      <span class="hero__meta-item"><span class="label">Portfolio</span><span class="dateline">Edition {meta.since}</span></span>
-      <span class="hero__meta-item"><span class="label">Based in</span><span class="dateline">{person.location}</span></span>
+      {meta.edition && <span class="hero__meta-item">{ui.editionLabel && <span class="label">{ui.editionLabel}</span>}<span class="dateline">Edition {meta.edition}</span></span>}
+      {person.location && <span class="hero__meta-item">{ui.locationLabel && <span class="label">{ui.locationLabel}</span>}<span class="dateline">{person.location}</span></span>}
     </p>
 
     <h1 class="hero__name serif" id="hero-name" data-lens-host>
       <span class="line" data-reveal="mask" data-scroll-x="-0.18">{person.firstName}</span>
-      <span class="line line--2" data-reveal="mask" data-scroll-x="0.12" style="--d:2"><em>{person.lastName}</em></span>
+      <span class="visually-hidden"> {person.lastName}</span>
       <!-- Lens reveal (adapted from 21st.dev "Morphing Cursor"): an inverted, re-styled copy of the name -->
       <span class="lens" data-lens aria-hidden="true">
         <span class="lens__inner" data-lens-inner>
           <span class="line" data-scroll-x="-0.18"><em>{person.firstName}</em></span>
-          <span class="line line--2" data-scroll-x="0.12">{person.lastName}</span>
         </span>
       </span>
     </h1>
 
+    {photos.hero && (
     <figure class="hero__moon">
       <div class="moon" data-scroll-y="0.28">
         <Image
@@ -36,6 +36,7 @@ import { person, photos, meta } from '../data/site';
         />
       </div>
     </figure>
+    )}
 
     <div class="hero__intro">
       <p class="hero__role label" data-reveal style="--d:3">
@@ -44,8 +45,8 @@ import { person, photos, meta } from '../data/site';
       </p>
       <p class="hero__lede" data-reveal style="--d:4">{person.intro}</p>
       <div class="hero__cta btn-row" data-reveal style="--d:5">
-        <Button href="#work" variant="solid" icon="down">Selected work</Button>
-        <Button href="#contact" icon="right">Get in touch</Button>
+        {isVisible('work') && <Button href="#work" variant="solid" icon="down">{ui.primaryButton}</Button>}
+        <Button href="#contact" variant={isVisible('work') ? 'ghost' : 'solid'} icon="right">{ui.secondaryButton}</Button>
       </div>
     </div>
 
@@ -106,7 +107,7 @@ import { person, photos, meta } from '../data/site';
     align-self: center;
     position: relative;
     z-index: 2;
-    font-size: min(var(--t-mega), 22svh);
+    font-size: min(calc(var(--t-mega) * 1.4), 34svh);
     line-height: 0.8;
     letter-spacing: -0.035em;
     margin-block: var(--s-5);
@@ -117,13 +118,7 @@ import { person, photos, meta } from '../data/site';
     padding-bottom: 0.06em;
   }
 
-  .line--2 {
-    padding-left: 18%;
-  }
 
-  .line--2 em {
-    font-style: italic;
-  }
 
   /* --- lens reveal */
   .lens {
@@ -164,9 +159,6 @@ import { person, photos, meta } from '../data/site';
     will-change: transform;
   }
 
-  .lens__inner .line--2 {
-    font-style: normal;
-  }
 
   /* --- moon */
   .hero__moon {
@@ -314,9 +306,6 @@ import { person, photos, meta } from '../data/site';
       font-size: clamp(4.5rem, 24vw, 8rem);
     }
 
-    .line--2 {
-      padding-left: 8%;
-    }
 
     .hero__intro {
       grid-column: 1 / -1;

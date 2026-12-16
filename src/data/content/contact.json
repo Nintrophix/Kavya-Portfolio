@@ -1,0 +1,19 @@
+{
+  "navLabel": "Contact",
+  "label": "Contact",
+  "title": "Say",
+  "italic": "hello.",
+  "note": "Open to internships, research projects and collaborations in machine learning and software. Email is the quickest way to reach me.",
+  "email": "kavyavbalakrishnan@gmail.com",
+  "copyLabel": "Copy address",
+  "socials": [
+    { "label": "LinkedIn", "href": "https://www.linkedin.com/in/kavya-balakrishnan-94ab0a330/" },
+    { "label": "GitHub", "href": "https://github.com/kavya1609gh" }
+  ],
+  "resume": "",
+  "resumeLabel": "Download CV",
+  "image": {
+    "src": "/src/assets/photos/signal.jpg",
+    "alt": "A red traffic light with a heart-shaped lamp beside a glowing street lantern at night"
+  }
+}

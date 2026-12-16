@@ -48,7 +48,7 @@ import { person, sections } from '../data/site';
           ))
         }
       </ol>
-      <p class="menu__foot dateline">{person.email}</p>
+      {person.email && <p class="menu__foot dateline">{person.email}</p>}
     </nav>
   </div>
 </header>

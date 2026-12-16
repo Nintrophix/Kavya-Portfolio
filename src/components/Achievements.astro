@@ -1,11 +1,12 @@
 ---
 import { Image } from 'astro:assets';
 import SectionHead from './SectionHead.astro';
-import { achievements, photos } from '../data/site';
+import { achievements, photos, recognitionCopy } from '../data/site';
 ---
 
 <section class="section recog" id="recognition" aria-labelledby="recognition-title">
   <div class="wrap recog__grid">
+    {photos.achievements && (
     <figure class="recog__photo">
       <div class="recog__frame" data-reveal="unveil">
       <Image
@@ -18,9 +19,10 @@ import { achievements, photos } from '../data/site';
       />
       </div>
     </figure>
+    )}
 
     <div class="recog__body">
-      <SectionHead index={6} id="recognition" label="Recognition" title="Milestones &" italic="recognition" />
+      <SectionHead id="recognition" copy={recognitionCopy} />
 
       <ol class="recog__list">
         {

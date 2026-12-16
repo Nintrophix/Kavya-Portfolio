@@ -1,20 +1,14 @@
 ---
 import SectionHead from './SectionHead.astro';
 import Phase from './Phase.astro';
-import { experience } from '../data/site';
+import { experience, experienceCopy } from '../data/site';
 
 const isCurrent = (end: string) => /present|current|now/i.test(end);
 ---
 
 <section class="section section--paper exp" id="experience" aria-labelledby="experience-title">
   <div class="wrap">
-    <SectionHead
-      index={2}
-      id="experience"
-      label="Experience"
-      title="Where I have"
-      italic="worked"
-    />
+    <SectionHead id="experience" copy={experienceCopy} />
 
     <ol class="exp__list">
       {

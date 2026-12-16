@@ -1,0 +1,82 @@
+{
+  "show": true,
+  "navLabel": "Work",
+  "label": "Selected work",
+  "title": "Selected",
+  "italic": "work",
+  "contributionsHeading": "Contribution",
+  "toolsHeading": "Tools",
+  "items": [
+    {
+      "title": "HeatScout",
+      "year": "In progress",
+      "kind": "Agentic AI",
+      "summary": "An agentic AI analyst for early detection of marine heatwaves from ARGO float data.",
+      "contributions": [
+        "Combines large language models with retrieval over ocean observations stored in PostgreSQL.",
+        "Aims to flag heatwave conditions earlier than manual review of float data."
+      ],
+      "tools": ["Python", "LLMs", "RAG", "PostgreSQL"],
+      "links": []
+    },
+    {
+      "title": "Credit Risk Scoring",
+      "year": "",
+      "kind": "Machine learning",
+      "summary": "A stacked ensemble for credit risk on Home Credit data (about 307K applicants), extended with reject inference and counterfactual recommendations. Team project.",
+      "contributions": [
+        "Stacked LightGBM, XGBoost and logistic regression base learners under a logistic regression meta-learner, with 5-fold out-of-fold cross-validation.",
+        "Reached an AUC of 0.7579 against 0.7562 for the best single model, with Lending Club as a benchmark.",
+        "Added reject inference, SHAP adverse-action reasons and DiCE counterfactual recommendations.",
+        "Built a Markov chain and Monte Carlo simulator for credit trajectories."
+      ],
+      "tools": ["Python", "LightGBM", "XGBoost", "SHAP", "DiCE"],
+      "links": []
+    },
+    {
+      "title": "Exam Scheduler",
+      "year": "",
+      "kind": "Web app",
+      "summary": "A web-based system that generates conflict-free exam timetables and seating plans for more than 1,000 students.",
+      "contributions": [
+        "Uses a greedy algorithm to schedule exams without clashes.",
+        "Builds seating plans of 50 students per hall, removing manual scheduling errors."
+      ],
+      "tools": ["Python", "Flask", "JavaScript", "HTML"],
+      "links": []
+    },
+    {
+      "title": "Multi-Vendor E-Commerce",
+      "year": "",
+      "kind": "Data platform",
+      "summary": "A multi-vendor e-commerce platform with safe checkout and analytics for each vendor.",
+      "contributions": [
+        "Atomic checkout transactions prevent concurrency issues when several buyers order at once.",
+        "Pandas dashboards give vendors stock levels and profit-margin analytics."
+      ],
+      "tools": ["Python", "SQL", "Pandas", "Streamlit"],
+      "links": []
+    },
+    {
+      "title": "AI Critical Health Predictor",
+      "year": "",
+      "kind": "Machine learning",
+      "summary": "A model that predicts how critical a patient is from their symptoms, to help medical staff prioritise care.",
+      "contributions": [
+        "Trained on synthetic patient data.",
+        "Results are presented in a Streamlit app for quick triage."
+      ],
+      "tools": ["Python", "Streamlit"],
+      "links": []
+    },
+    {
+      "title": "Path Finder",
+      "year": "",
+      "kind": "Algorithms",
+      "summary": "A route planner that finds the shortest path on a map, demonstrated on an amusement park.",
+      "contributions": ["Implements Dijkstra's algorithm over a weighted graph of the park."],
+      "tools": ["Java"],
+      "links": [{ "label": "Source", "href": "https://github.com/Nintrophix/Path-Finder" }]
+    }
+  ]
+}

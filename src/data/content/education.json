@@ -1,0 +1,23 @@
+{
+  "show": true,
+  "navLabel": "Education",
+  "label": "Education",
+  "title": "Education &",
+  "italic": "certifications",
+  "educationHeading": "Education",
+  "education": [
+    {
+      "title": "B.Tech, Computer Science and Engineering",
+      "institution": "SRM Institute of Science and Technology, Chennai",
+      "period": "Aug 2024 to May 2028",
+      "detail": "CGPA 8.67 out of 10. Coursework: data structures and algorithms, object-oriented programming, DBMS, operating systems, computer networks, calculus and probability."
+    }
+  ],
+  "certificationsHeading": "Certifications",
+  "certifications": [
+    { "title": "Operating Systems", "institution": "Scaler", "period": "", "detail": "" },
+    { "title": "C++", "institution": "Scaler", "period": "", "detail": "" },
+    { "title": "AI Fundamentals", "institution": "Udemy", "period": "", "detail": "" },
+    { "title": "Data Structures and Algorithms", "institution": "Udemy", "period": "", "detail": "" }
+  ]
+}
