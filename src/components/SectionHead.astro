@@ -1,0 +1,64 @@
+---
+import Phase from './Phase.astro';
+import { sections } from '../data/site';
+
+interface Props {
+  index: number;
+  label: string;
+  /** Heading text. Wrap a word in <em> via the `italic` prop for the serif italic accent. */
+  title: string;
+  italic?: string;
+  aside?: string;
+  id: string;
+}
+
+const { index, label, title, italic, aside, id } = Astro.props;
+---
+
+<div class="head">
+  <p class="head__meta" data-reveal>
+    <Phase class="head__phase" i={index - 1} n={sections.length} />
+    <span class="label">{label}</span>
+    {aside && <span class="dateline head__aside">{aside}</span>}
+  </p>
+  <h2 class="head__title serif" id={`${id}-title`} data-reveal="mask" data-slide="-0.06">
+    {title}{italic && <> <em>{italic}</em></>}
+  </h2>
+</div>
+
+<style>
+  .head {
+    margin-bottom: var(--s-8);
+  }
+
+  .head__meta {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .head__phase {
+    align-self: center;
+    color: var(--bone-3);
+  }
+
+  .head__aside {
+    margin-left: auto;
+    opacity: 0.7;
+  }
+
+  .head__title {
+    margin-top: var(--s-5);
+    font-size: var(--t-3xl);
+    line-height: 0.92;
+    letter-spacing: -0.01em;
+    max-width: 14ch;
+  }
+
+  .head__title em {
+    font-style: italic;
+    opacity: 0.72;
+  }
+</style>

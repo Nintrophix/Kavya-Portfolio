@@ -1,0 +1,291 @@
+---
+import Phase from './Phase.astro';
+import { person, sections } from '../data/site';
+
+---
+
+<header class="site-header" data-header>
+  <div class="bar wrap">
+    <a class="brand" data-magnetic href="/" aria-label={`${person.firstName} ${person.lastName}, home`}>
+      <span class="brand__mark" aria-hidden="true"></span>
+      <span class="brand__name serif">{person.firstName}<em>&nbsp;{person.lastName.charAt(0)}.</em></span>
+    </a>
+
+    <p class="now" aria-hidden="true" data-now>
+      <svg class="phase now__phase" viewBox="0 0 24 24" aria-hidden="true"><circle class="phase__disc" cx="12" cy="12" r="10" /><path class="phase__lit" d="" data-now-phase /></svg>
+      <span class="now__label label" data-now-label>Index</span>
+    </p>
+
+    <span class="progress" aria-hidden="true"><span data-progress-bar></span></span>
+
+    <button
+      class="menu-btn btn btn--ghost btn--sm"
+      type="button"
+      aria-expanded="false"
+      aria-controls="menu"
+      data-menu-btn
+      data-magnetic
+    >
+      <span class="btn__label">
+        <span class="menu-btn__open">Index</span>
+        <span class="menu-btn__close">Close</span>
+      </span>
+      <span class="btn__icon menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
+    </button>
+  </div>
+
+  <div class="menu" id="menu" data-menu hidden>
+    <nav class="wrap menu__inner" aria-label="Site">
+      <ol class="menu__list">
+        {
+          sections.map((s, i) => (
+            <li style={`--d:${i}`}>
+              <a href={`/#${s.id}`} data-menu-link>
+                <Phase class="menu__phase" i={i} n={sections.length} />
+                <span class="serif">{s.label}</span>
+              </a>
+            </li>
+          ))
+        }
+      </ol>
+      <p class="menu__foot dateline">{person.email}</p>
+    </nav>
+  </div>
+</header>
+
+<style>
+  .site-header {
+    position: fixed;
+    inset: 0 0 auto 0;
+    z-index: 50;
+    color: var(--bone);
+  }
+
+  .bar {
+    position: relative;
+    z-index: 2;
+    height: var(--header-h);
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-5);
+  }
+
+  .bar::before {
+    content: '';
+    position: absolute;
+    inset: 0 calc(50% - 50vw);
+    z-index: -1;
+    background: var(--ink);
+    border-bottom: 1px solid var(--line);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  :global([data-header].is-scrolled) .bar::before,
+  :global([data-header].is-open) .bar::before {
+    opacity: 1;
+  }
+
+  /* Reading progress: a hairline of signal red under the bar */
+  .progress {
+    position: absolute;
+    left: calc(50% - 50vw);
+    right: calc(50% - 50vw);
+    bottom: -1px;
+    height: 1px;
+    pointer-events: none;
+  }
+
+  .progress span {
+    display: block;
+    height: 100%;
+    background: var(--signal);
+    transform: scaleX(var(--p, 0));
+    transform-origin: left;
+  }
+
+  .brand {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.6rem;
+  }
+
+  .brand__mark {
+    width: 0.8rem;
+    height: 0.8rem;
+    border-radius: 50%;
+    background: var(--bone);
+    box-shadow: inset -0.28rem -0.08rem 0 0 var(--ink);
+    transition: box-shadow var(--dur-2) var(--ease-out);
+  }
+
+  .brand:hover .brand__mark {
+    box-shadow: inset 0 0 0 0 var(--ink);
+  }
+
+  .brand__name {
+    font-size: 1.5rem;
+    line-height: 1;
+  }
+
+  .brand__name em {
+    font-style: italic;
+    color: var(--bone-2);
+  }
+
+  /* Current section read-out, shown with the scroll rail */
+  .now {
+    position: absolute;
+    left: 50%;
+    display: none;
+    align-items: baseline;
+    gap: 0.55rem;
+    color: var(--bone-3);
+    transform: translateX(-50%);
+    opacity: 0;
+    transition: opacity var(--dur-2) var(--ease-out);
+  }
+
+  :global(.has-rail) .now {
+    display: inline-flex;
+  }
+
+  .now.is-visible {
+    opacity: 1;
+  }
+
+  .now__phase {
+    align-self: center;
+    color: var(--bone-3);
+  }
+
+  .now__label {
+    display: inline-block;
+    color: var(--bone);
+  }
+
+  .now__label.is-changing {
+    animation: now-in var(--dur-2) var(--ease-out);
+  }
+
+  @keyframes now-in {
+    from {
+      opacity: 0;
+      transform: translateY(70%);
+    }
+  }
+
+  .menu-btn {
+    display: inline-flex;
+  }
+
+  .menu-btn__icon i {
+    grid-area: 1 / 1;
+    width: 0.8rem;
+    height: 1.5px;
+    background: currentColor;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .menu-btn__icon i:first-child {
+    transform: translateY(-2.5px);
+  }
+
+  .menu-btn__icon i:last-child {
+    transform: translateY(2.5px);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:first-child {
+    transform: rotate(45deg);
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__icon i:last-child {
+    transform: rotate(-45deg);
+  }
+
+  .menu-btn__close {
+    display: none;
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__open {
+    display: none;
+  }
+
+  .menu-btn[aria-expanded='true'] .menu-btn__close {
+    display: inline;
+  }
+
+  .menu {
+    position: fixed;
+    inset: 0;
+    z-index: 1;
+    background: var(--ink);
+    padding-top: calc(var(--header-h) + var(--s-6));
+    overflow-y: auto;
+  }
+
+  .menu__inner {
+    display: flex;
+    flex-direction: column;
+    justify-content: space-between;
+    min-height: calc(100% - var(--s-6));
+    padding-bottom: var(--s-6);
+  }
+
+  .menu__list li {
+    border-top: 1px solid var(--line);
+  }
+
+  .menu__list li:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .menu__list a {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-4);
+    padding-block: var(--s-3);
+  }
+
+  .menu__phase {
+    align-self: center;
+    width: 1.1rem;
+    height: 1.1rem;
+    color: var(--bone-3);
+  }
+
+  .menu__list .serif {
+    font-size: clamp(2.25rem, 9vw, 3.5rem);
+    line-height: 1.05;
+  }
+
+  .menu__foot {
+    margin-top: var(--s-6);
+    color: var(--bone-2);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .menu:not([hidden]) li {
+      animation: menu-in var(--dur-2) var(--ease-out) both;
+      animation-delay: calc(var(--d) * 40ms);
+    }
+  }
+
+  @keyframes menu-in {
+    from {
+      opacity: 0;
+      transform: translateY(12px);
+    }
+  }
+
+  /* On desktop the scroll rail is the navigation */
+  :global(.has-rail) .menu-btn {
+    display: none;
+  }
+
+  /* The rail shows reading progress itself */
+  :global(.has-rail) .progress {
+    display: none;
+  }
+</style>

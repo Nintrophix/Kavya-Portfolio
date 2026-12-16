@@ -1,0 +1,69 @@
+/*
+  Design tokens
+  Direction: "After Hours". A nocturnal, analog palette taken from the
+  reference photographs: warm black night, bone-coloured paint and paper,
+  sodium-lamp gold, and one signal red used sparingly.
+*/
+
+:root {
+  /* Night (default surfaces) */
+  --ink: #0e0b09;
+  --ink-2: #16110e;
+  --ink-3: #211a15;
+
+  /* Bone (text on night, and the paper surface) */
+  --bone: #ece3d3;
+  --bone-2: #b8ac98;
+  --bone-3: #8a7f70;
+
+  /* Paper section */
+  --paper: #e8dfcd;
+  --paper-ink: #16110d;
+  --paper-muted: #5c5247;
+  --paper-line: rgba(22, 17, 13, 0.16);
+
+  /* Accents */
+  --lamp: #d9ab5f;
+  --signal: #d4391f;
+
+  --line: rgba(236, 227, 211, 0.14);
+  --line-strong: rgba(236, 227, 211, 0.32);
+
+  /* Type families */
+  --f-display: 'Instrument Serif', 'Iowan Old Style', 'Times New Roman', serif;
+  --f-sans: 'Archivo Variable', 'Helvetica Neue', Helvetica, Arial, sans-serif;
+  --f-mono: 'DM Mono', ui-monospace, 'SFMono-Regular', Menlo, monospace;
+
+  /* Fluid type scale (min at 360px, max at 1600px) */
+  --t-xs: clamp(0.6875rem, 0.66rem + 0.1vw, 0.75rem);
+  --t-sm: clamp(0.8125rem, 0.79rem + 0.12vw, 0.9rem);
+  --t-base: clamp(1rem, 0.96rem + 0.18vw, 1.125rem);
+  --t-lg: clamp(1.2rem, 1.1rem + 0.45vw, 1.5rem);
+  --t-xl: clamp(1.6rem, 1.3rem + 1.3vw, 2.6rem);
+  --t-2xl: clamp(2.25rem, 1.6rem + 2.9vw, 4.5rem);
+  --t-3xl: clamp(3rem, 1.8rem + 5.4vw, 7.5rem);
+  --t-mega: clamp(5rem, 1rem + 17vw, 22rem);
+
+  /* Spacing (8pt base, fluid at the large end) */
+  --s-1: 0.25rem;
+  --s-2: 0.5rem;
+  --s-3: 0.75rem;
+  --s-4: 1rem;
+  --s-5: 1.5rem;
+  --s-6: 2rem;
+  --s-7: 3rem;
+  --s-8: clamp(3rem, 2rem + 4vw, 6rem);
+  --s-9: clamp(5rem, 3rem + 7vw, 10rem);
+
+  /* Layout */
+  --gutter: clamp(1.25rem, 0.6rem + 2.8vw, 3.5rem);
+  --max: 1600px;
+  --header-h: 4rem;
+
+  /* Motion */
+  --ease-out: cubic-bezier(0.22, 1, 0.36, 1);
+  --ease-in-out: cubic-bezier(0.65, 0, 0.35, 1);
+  --dur-1: 180ms;
+  --dur-2: 420ms;
+  --dur-3: 900ms;
+}

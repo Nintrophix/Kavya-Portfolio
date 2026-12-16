@@ -1,0 +1,102 @@
+---
+import SectionHead from './SectionHead.astro';
+import { education, certifications, type Credential } from '../data/site';
+
+const columns: { title: string; items: Credential[] }[] = [
+  { title: 'Education', items: education },
+  { title: 'Certifications', items: certifications },
+].filter((c) => c.items.length > 0);
+---
+
+<section class="section section--paper edu" id="education" aria-labelledby="education-title">
+  <div class="wrap">
+    <SectionHead index={5} id="education" label="Education" title="Education &" italic="certifications" />
+
+    <div class="edu__grid">
+      {
+        columns.map((col) => (
+          <div class="edu__col">
+            <h3 class="label edu__heading" data-reveal>
+              {col.title}
+            </h3>
+            <ol>
+              {col.items.map((item, i) => (
+                <li class="cred" data-reveal style={`--d:${i}`}>
+                  <p class="cred__period mono">{item.period}</p>
+                  <div>
+                    <h4 class="cred__title serif">{item.title}</h4>
+                    <p class="cred__inst label">{item.institution}</p>
+                    {item.detail && <p class="cred__detail">{item.detail}</p>}
+                  </div>
+                </li>
+              ))}
+            </ol>
+          </div>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .edu__grid {
+    display: grid;
+    grid-template-columns: 7fr 5fr;
+    gap: var(--s-8);
+  }
+
+  .edu__heading {
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line-strong);
+    color: var(--paper-muted);
+  }
+
+  .cred {
+    display: grid;
+    grid-template-columns: 8.5rem 1fr;
+    gap: var(--s-4);
+    padding-block: var(--s-5);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .cred__period {
+    padding-top: 0.45rem;
+    color: var(--paper-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .cred__title {
+    font-size: var(--t-xl);
+    line-height: 1.05;
+  }
+
+  .cred__inst {
+    margin-top: var(--s-2);
+  }
+
+  .cred__detail {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+    color: var(--paper-muted);
+    max-width: 40ch;
+  }
+
+  @media (max-width: 900px) {
+    .edu__grid {
+      grid-template-columns: 1fr;
+      gap: var(--s-7);
+    }
+  }
+
+  @media (max-width: 480px) {
+    .cred {
+      grid-template-columns: 1fr;
+      gap: var(--s-2);
+    }
+
+    .cred__period {
+      padding-top: 0;
+    }
+  }
+</style>

@@ -1,0 +1,48 @@
+---
+interface Props {
+  items: { name: string; path: string }[];
+}
+
+const { items } = Astro.props;
+---
+
+<nav class="crumbs dateline" aria-label="Breadcrumb">
+  <ol>
+    {
+      items.map((c, i) => (
+        <li>
+          {i < items.length - 1 ? (
+            <a class="u-link" href={c.path}>
+              {c.name}
+            </a>
+          ) : (
+            <span aria-current="page">{c.name}</span>
+          )}
+        </li>
+      ))
+    }
+  </ol>
+</nav>
+
+<style>
+  .crumbs ol {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem;
+    color: var(--bone-3);
+  }
+
+  .crumbs li + li::before {
+    content: '/';
+    margin-right: 0.5rem;
+    color: var(--bone-3);
+  }
+
+  .crumbs a {
+    color: var(--bone-2);
+  }
+
+  .crumbs [aria-current] {
+    color: var(--bone);
+  }
+</style>

@@ -1,0 +1,23 @@
+---
+/**
+ * Moon-phase marker used in place of numbers. See src/lib/phase.ts.
+ * Pass `lit` directly, or `i` and `n` to place an item in a sequence.
+ */
+import { phasePath, phaseFor, PHASE_R } from '../lib/phase';
+
+interface Props {
+  lit?: number;
+  i?: number;
+  n?: number;
+  class?: string;
+  [key: `data-${string}`]: unknown;
+}
+
+const { lit, i = 0, n = 1, class: className, ...rest } = Astro.props;
+const f = lit ?? phaseFor(i, n);
+---
+
+<svg class:list={['phase', className]} viewBox="0 0 24 24" aria-hidden="true" focusable="false" {...rest}>
+  <circle class="phase__disc" cx="12" cy="12" r={PHASE_R} />
+  <path class="phase__lit" d={phasePath(f)} />
+</svg>

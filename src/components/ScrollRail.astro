@@ -1,0 +1,277 @@
+---
+/**
+ * Custom scroll bar that doubles as the primary navigation on desktop.
+ *
+ * Two fixed layers:
+ *  - .rail__bar   track, thumb, ticks and percentage. Drawn in bone with
+ *                 mix-blend-mode: difference, so it inverts against whatever
+ *                 is behind it and stays visible on dark and light sections.
+ *  - .rail__ui    the panel and section labels that slide out on hover or
+ *                 keyboard focus. Each label is a link.
+ * The thumb can be dragged and the track clicked, like a native bar.
+ *
+ * Only activated by script on devices with a fine pointer. Elsewhere the
+ * native scroll bar and the Index menu are used instead.
+ */
+import Phase from './Phase.astro';
+import { sections } from '../data/site';
+---
+
+<nav class="rail" aria-label="Sections" data-rail hidden>
+  <div class="rail__ui">
+    <span class="rail__panel" aria-hidden="true"></span>
+    <ol class="rail__list">
+      {
+        sections.map((s, i) => (
+          <li class="rail__item" data-rail-item={s.id} style={`--i:${i}`}>
+            <a class="rail__link" href={`#${s.id}`}>
+              <span class="rail__label serif">{s.label}</span>
+              <Phase class="rail__num" i={i} n={sections.length} />
+            </a>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+
+  <div class="rail__bar" aria-hidden="true">
+    <div class="rail__track" data-rail-track>
+      <span class="rail__line"></span>
+      {sections.map((s) => <span class="rail__tick" data-rail-tick={s.id} />)}
+      <span class="rail__thumb" data-rail-thumb></span>
+    </div>
+    <svg class="phase rail__pct" viewBox="0 0 24 24"><circle class="phase__disc" cx="12" cy="12" r="10" /><path class="phase__lit" d="" data-rail-pct /></svg>
+  </div>
+</nav>
+
+<style>
+  .rail {
+    --top: calc(var(--header-h) + var(--s-5));
+    --bottom: var(--s-7);
+    --open-w: 17rem;
+    --track-x: 1.35rem;
+  }
+
+  .rail[hidden] {
+    display: none;
+  }
+
+  /* ------------------------------------------------ labels layer */
+  .rail__ui {
+    position: fixed;
+    top: var(--top);
+    bottom: var(--bottom);
+    right: 0;
+    z-index: 55;
+    width: 0;
+    transition: width 0s linear var(--dur-2);
+  }
+
+  .rail.is-open .rail__ui {
+    width: var(--open-w);
+    transition-delay: 0s;
+  }
+
+  .rail__panel {
+    position: absolute;
+    top: calc(var(--s-5) * -1);
+    bottom: calc(var(--s-7) * -1);
+    right: 0;
+    width: var(--open-w);
+    background: var(--ink-2);
+    border-left: 1px solid var(--line);
+    transform: scaleX(0);
+    transform-origin: right;
+    transition: transform var(--dur-2) var(--ease-out) 60ms;
+  }
+
+  .rail.is-open .rail__panel {
+    transform: none;
+    transition-delay: 0s;
+  }
+
+  .rail__list {
+    position: absolute;
+    inset: 0;
+  }
+
+  .rail__item {
+    position: absolute;
+    right: 0;
+    top: var(--y, 0px);
+    height: 0;
+    display: flex;
+    align-items: center;
+  }
+
+  .rail__link {
+    position: absolute;
+    right: calc(var(--track-x) + 1.4rem);
+    display: inline-flex;
+    align-items: baseline;
+    gap: 0.6rem;
+    padding: 0.35rem 0 0.35rem 1rem;
+    white-space: nowrap;
+    color: var(--bone-2);
+    opacity: 0;
+    transform: translateX(14px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-1) var(--ease-out),
+      transform var(--dur-2) var(--ease-out),
+      color var(--dur-1);
+  }
+
+  .rail__label {
+    font-size: 1.35rem;
+    line-height: 1;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .rail__num {
+    align-self: center;
+    width: 0.85rem;
+    height: 0.85rem;
+    color: var(--bone-3);
+  }
+
+  .rail.is-open .rail__link {
+    opacity: 1;
+    transform: none;
+    pointer-events: auto;
+    transition-delay: calc(80ms + var(--i) * 35ms);
+  }
+
+  .rail__link:hover,
+  .rail__link:focus-visible,
+  .rail__item.is-active .rail__link {
+    color: var(--bone);
+  }
+
+  .rail__link:hover .rail__label,
+  .rail__link:focus-visible .rail__label {
+    font-style: italic;
+    transform: translateX(-4px);
+  }
+
+  .rail__item.is-active .rail__num {
+    color: var(--bone);
+    --phase-lit: var(--signal);
+  }
+
+  /* ---------------------------------------------- inverting bar layer */
+  .rail__bar {
+    position: fixed;
+    top: var(--top);
+    bottom: var(--bottom);
+    right: 0;
+    z-index: 56;
+    width: 2.75rem;
+    mix-blend-mode: difference;
+    color: var(--bone);
+  }
+
+  .rail__track {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    right: calc(var(--track-x) - 0.6rem);
+    width: 1.2rem;
+    cursor: pointer;
+  }
+
+  .rail__line {
+    position: absolute;
+    top: 0;
+    bottom: 0;
+    left: 50%;
+    width: 1px;
+    background: currentColor;
+    opacity: 0.35;
+  }
+
+  .rail__tick {
+    position: absolute;
+    top: var(--y, 0px);
+    right: calc(50% + 4px);
+    width: 6px;
+    height: 1px;
+    background: currentColor;
+    opacity: 0.55;
+    transition:
+      width var(--dur-2) var(--ease-out),
+      height var(--dur-2) var(--ease-out),
+      opacity var(--dur-1);
+  }
+
+  .rail__tick.is-active {
+    width: 14px;
+    height: 2px;
+    margin-top: -0.5px;
+    opacity: 1;
+  }
+
+  .rail__thumb {
+    position: absolute;
+    top: 0;
+    left: 50%;
+    width: 3px;
+    height: var(--th, 40px);
+    margin-left: -1px;
+    background: currentColor;
+    transform: translateY(var(--ty, 0px));
+    transition:
+      width var(--dur-2) var(--ease-out),
+      margin var(--dur-2) var(--ease-out);
+    cursor: grab;
+  }
+
+  .rail.is-open .rail__thumb,
+  .rail.is-dragging .rail__thumb {
+    width: 5px;
+    margin-left: -2px;
+  }
+
+  .rail.is-dragging .rail__thumb {
+    cursor: grabbing;
+  }
+
+  .rail__pct {
+    position: absolute;
+    right: calc(var(--track-x) - 0.55rem);
+    bottom: calc(var(--s-5) * -1 - 0.35rem);
+    width: 1.1rem;
+    height: 1.1rem;
+    --phase-lit: currentColor;
+  }
+
+  .rail__pct .phase__lit {
+    transition: none;
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .rail__ui,
+    .rail__panel,
+    .rail__link,
+    .rail__thumb,
+    .rail__tick {
+      transition: none !important;
+    }
+  }
+</style>
+
+<style is:global>
+  /* The rail replaces the native bar only once the script has taken over */
+  html.has-rail {
+    scrollbar-width: none;
+  }
+
+  html.has-rail::-webkit-scrollbar {
+    display: none;
+  }
+
+  /* Keep content clear of the rail */
+  html.has-rail .wrap {
+    padding-right: max(var(--gutter), 3.75rem);
+  }
+</style>

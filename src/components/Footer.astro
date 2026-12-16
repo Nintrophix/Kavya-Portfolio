@@ -1,0 +1,197 @@
+---
+import Phase from './Phase.astro';
+import { person, meta, sections, fullName } from '../data/site';
+
+const year = new Date().getFullYear();
+const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
+---
+
+<footer class="footer">
+  <div class="wrap">
+    <div class="footer__top">
+      <nav class="footer__nav" aria-label="Footer">
+        <p class="label footer__heading">Index</p>
+        <ul>
+          {
+            sections.map((s, i) => (
+              <li>
+                <a href={`/#${s.id}`}>
+                  <Phase i={i} n={sections.length} />
+                  <span class="u-link">{s.label}</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </nav>
+
+      <div class="footer__elsewhere">
+        <p class="label footer__heading">Elsewhere</p>
+        <ul>
+          <li><a class="u-link" href={`mailto:${person.email}`}>{person.email}</a></li>
+          {
+            person.socials.map((s) => (
+              <li>
+                <a class="u-link" href={s.href} target="_blank" rel="noopener noreferrer me">
+                  {s.label}
+                  <span class="visually-hidden">(opens in a new tab)</span>
+                </a>
+              </li>
+            ))
+          }
+        </ul>
+      </div>
+
+      <div class="footer__colophon">
+        <p class="label footer__heading">Colophon</p>
+        <p>Set in Instrument Serif, Archivo and DM Mono. No cookies, no tracking.</p>
+        <p><a class="u-link" href="/privacy">Privacy policy</a></p>
+      </div>
+    </div>
+
+    <p class="footer__sign serif" aria-hidden="true" data-progress="end">
+      {person.firstName} <em>{person.lastName}</em>
+    </p>
+
+    <div class="footer__base mono">
+      <span>&copy; {span} {fullName}</span>
+      <span>{person.location}</span>
+      <a class="footer__totop" href="#main" data-magnetic>Back to top <span aria-hidden="true">&uarr;</span></a>
+    </div>
+  </div>
+</footer>
+
+<style>
+  .footer {
+    position: relative;
+    border-top: 1px solid var(--line);
+    padding-top: var(--s-8);
+    padding-bottom: var(--s-5);
+    background: var(--ink);
+    color: var(--bone-2);
+    overflow: hidden;
+  }
+
+  .footer__top {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-5);
+    row-gap: var(--s-6);
+    font-size: var(--t-sm);
+  }
+
+  .footer__heading {
+    padding-bottom: var(--s-2);
+    margin-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+    color: var(--bone-3);
+  }
+
+  .footer__nav {
+    grid-column: 1 / span 4;
+  }
+
+  .footer__nav ul {
+    columns: 2;
+    column-gap: var(--s-5);
+  }
+
+  .footer__nav a {
+    display: inline-flex;
+    gap: 0.6rem;
+    align-items: baseline;
+    padding-block: 0.2rem;
+    transition: color var(--dur-1);
+  }
+
+  .footer__nav .phase {
+    color: var(--bone-3);
+  }
+
+  .footer__elsewhere {
+    grid-column: 6 / span 3;
+  }
+
+  .footer__elsewhere li {
+    padding-block: 0.2rem;
+  }
+
+  .footer__colophon {
+    grid-column: 10 / span 3;
+    display: grid;
+    gap: var(--s-2);
+    align-content: start;
+  }
+
+  .footer__colophon .footer__heading {
+    margin-bottom: var(--s-1);
+  }
+
+  .footer a:hover {
+    color: var(--bone);
+  }
+
+  /* Oversized sign-off. Sized so the full name fits the measure. */
+  .footer__sign {
+    margin-top: var(--s-8);
+    font-size: clamp(3.5rem, 15.5vw, 17rem);
+    line-height: 0.78;
+    letter-spacing: -0.04em;
+    white-space: nowrap;
+    color: var(--bone);
+    /* Rises into place as the footer scrolls in (--p set by script) */
+    translate: 0 calc((1 - var(--p, 1)) * 45%);
+    opacity: calc(0.25 + var(--p, 1) * 0.75);
+  }
+
+  .footer__sign em {
+    color: var(--bone-3);
+  }
+
+  .footer__base {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-6);
+    margin-top: var(--s-6);
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line);
+    color: var(--bone-3);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .footer__totop {
+    margin-left: auto;
+    transition: color var(--dur-1);
+  }
+
+  @media (max-width: 900px) {
+    .footer__nav {
+      grid-column: 1 / span 6;
+    }
+
+    .footer__elsewhere {
+      grid-column: 7 / span 6;
+    }
+
+    .footer__colophon {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .footer__nav,
+    .footer__elsewhere {
+      grid-column: 1 / -1;
+    }
+
+    .footer__sign {
+      white-space: normal;
+      font-size: clamp(3.5rem, 22vw, 6rem);
+    }
+
+    .footer__totop {
+      margin-left: 0;
+    }
+  }
+</style>
