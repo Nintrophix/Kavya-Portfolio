@@ -1,0 +1,91 @@
+---
+/**
+ * Custom cursor, adapted from the "Fluid Magnetic Cursor" pattern on 21st.dev
+ * (spring-follow, velocity stretch, magnetic snapping onto targets, inverted
+ * blending) and rebuilt without dependencies. Activated by script on fine
+ * pointers only; touch devices and reduced-motion users keep the system cursor.
+ */
+---
+
+<div class="cursor is-hidden" data-cursor aria-hidden="true">
+  <span class="cursor__shape" data-cursor-shape></span>
+  <span class="cursor__label mono" data-cursor-label></span>
+</div>
+
+<style>
+  .cursor {
+    position: fixed;
+    top: 0;
+    left: 0;
+    z-index: 100;
+    width: 0;
+    height: 0;
+    pointer-events: none;
+    opacity: 0;
+    mix-blend-mode: difference;
+    transition: opacity var(--dur-2) var(--ease-out);
+    will-change: transform;
+  }
+
+  :global(.has-cursor) .cursor {
+    opacity: 1;
+  }
+
+  :global(.has-cursor) .cursor.is-hidden {
+    opacity: 0;
+  }
+
+  .cursor__shape {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: var(--w, 14px);
+    height: var(--h, 14px);
+    border-radius: var(--r, 50%);
+    background: var(--bone);
+    transform: translate(-50%, -50%) rotate(var(--rot, 0deg)) scale(var(--sx, 1), var(--sy, 1));
+    transition:
+      width 0.35s var(--ease-out),
+      height 0.35s var(--ease-out),
+      border-radius 0.35s var(--ease-out),
+      background-color 0.2s;
+  }
+
+  /* Snapped onto a target: an outline frame instead of a solid fill */
+  .cursor.is-magnet .cursor__shape {
+    background: transparent;
+    box-shadow: inset 0 0 0 1px var(--bone);
+  }
+
+  .cursor.is-down .cursor__shape {
+    --sx: 0.72 !important;
+    --sy: 0.72 !important;
+  }
+
+  /* Small mono caption that rides beside the cursor, e.g. "View" */
+  .cursor__label {
+    position: absolute;
+    top: 0;
+    left: 0;
+    padding-left: 1.6rem;
+    transform: translateY(-50%);
+    color: var(--bone);
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.14em;
+    white-space: nowrap;
+    opacity: 0;
+    transition: opacity var(--dur-1);
+  }
+
+  .cursor.has-label .cursor__label {
+    opacity: 1;
+  }
+</style>
+
+<style is:global>
+  html.has-cursor,
+  html.has-cursor * {
+    cursor: none !important;
+  }
+</style>

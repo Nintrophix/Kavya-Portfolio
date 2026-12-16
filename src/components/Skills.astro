@@ -1,0 +1,119 @@
+---
+import SectionHead from './SectionHead.astro';
+import Phase from './Phase.astro';
+import { skills } from '../data/site';
+
+---
+
+<section class="section skills" id="skills" aria-labelledby="skills-title">
+  <div class="wrap">
+    <SectionHead index={4} id="skills" label="Skills & expertise" title="Skills &" italic="expertise" />
+
+    <div class="skills__grid">
+      {
+        skills.map((group, i) => (
+          <section class="group" aria-labelledby={`skill-group-${i}`} data-reveal style={`--d:${i}`}>
+            <header class="group__head">
+              <Phase class="group__num" i={i} n={skills.length} />
+              <h3 class="label" id={`skill-group-${i}`}>
+                {group.name}
+              </h3>
+            </header>
+            <p class="group__note serif">{group.note}</p>
+            <ul class="group__items">
+              {group.items.map((item) => (
+                <li>{item}</li>
+              ))}
+            </ul>
+          </section>
+        ))
+      }
+    </div>
+  </div>
+</section>
+
+<style>
+  .skills {
+    border-top: 1px solid var(--line);
+  }
+
+  .skills__grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(min(100%, 15rem), 1fr));
+    border-left: 1px solid var(--line);
+  }
+
+  .group {
+    padding: 0 var(--s-5) var(--s-6);
+    border-right: 1px solid var(--line);
+  }
+
+  .group__head {
+    display: flex;
+    align-items: baseline;
+    gap: var(--s-3);
+    padding-bottom: var(--s-3);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .group__num {
+    align-self: center;
+    color: var(--bone-3);
+  }
+
+  .group__note {
+    margin-top: var(--s-4);
+    min-height: 3.2em;
+    font-style: italic;
+    font-size: var(--t-lg);
+    line-height: 1.25;
+    color: var(--bone-2);
+  }
+
+  .group__items {
+    margin-top: var(--s-5);
+  }
+
+  .group__items li {
+    position: relative;
+    padding-block: 0.55rem;
+    border-bottom: 1px dashed var(--line);
+    font-size: var(--t-base);
+    transition:
+      padding-left var(--dur-2) var(--ease-out),
+      color var(--dur-1);
+  }
+
+  .group__items li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 50%;
+    width: 0.4rem;
+    height: 1px;
+    background: var(--lamp);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-2) var(--ease-out);
+  }
+
+  .group__items li:hover {
+    padding-left: 0.8rem;
+    color: var(--lamp);
+  }
+
+  .group__items li:hover::before {
+    transform: scaleX(1);
+  }
+
+  @media (max-width: 560px) {
+    .skills__grid {
+      border-left: 0;
+    }
+
+    .group {
+      padding-inline: 0;
+      border-right: 0;
+    }
+  }
+</style>

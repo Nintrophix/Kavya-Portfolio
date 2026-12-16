@@ -1,0 +1,137 @@
+---
+import { Image } from 'astro:assets';
+import SectionHead from './SectionHead.astro';
+import { achievements, photos } from '../data/site';
+---
+
+<section class="section recog" id="recognition" aria-labelledby="recognition-title">
+  <div class="wrap recog__grid">
+    <figure class="recog__photo">
+      <div class="recog__frame" data-reveal="unveil">
+      <Image
+        src={photos.achievements.src}
+        alt={photos.achievements.alt}
+        widths={[320, 564]}
+        sizes="(max-width: 900px) 40vw, 28vw"
+        class="photo"
+        data-drift="0.1"
+      />
+      </div>
+    </figure>
+
+    <div class="recog__body">
+      <SectionHead index={6} id="recognition" label="Recognition" title="Milestones &" italic="recognition" />
+
+      <ol class="recog__list">
+        {
+          achievements.map((a, i) => (
+            <li class="mile" data-reveal style={`--d:${i}`}>
+              <p class="mile__year serif">{a.year}</p>
+              <div>
+                <h3 class="mile__title">{a.title}</h3>
+                <p class="mile__detail">{a.detail}</p>
+              </div>
+            </li>
+          ))
+        }
+      </ol>
+    </div>
+  </div>
+</section>
+
+<style>
+  .recog {
+    background: var(--ink-2);
+  }
+
+  .recog__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-5);
+  }
+
+  .recog__photo {
+    grid-column: 1 / span 4;
+    align-self: start;
+    position: sticky;
+    top: calc(var(--header-h) + var(--s-6));
+  }
+
+  .recog__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 9 / 14;
+    object-fit: cover;
+  }
+
+  .recog__frame {
+    overflow: hidden;
+  }
+
+  .recog__body {
+    grid-column: 6 / span 7;
+  }
+
+  .mile {
+    display: grid;
+    grid-template-columns: minmax(5rem, 9rem) 1fr;
+    gap: var(--s-5);
+    padding-block: var(--s-6);
+    border-top: 1px solid var(--line);
+  }
+
+  .mile:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .mile__year {
+    font-size: var(--t-2xl);
+    line-height: 0.85;
+    color: var(--lamp);
+    font-variant-numeric: lining-nums;
+  }
+
+  .mile__title {
+    font-size: var(--t-lg);
+    font-weight: 500;
+    line-height: 1.25;
+  }
+
+  .mile__detail {
+    margin-top: var(--s-2);
+    color: var(--bone-2);
+    font-size: var(--t-sm);
+  }
+
+  @media (max-width: 900px) {
+    .recog__photo {
+      position: relative;
+      top: 0;
+      grid-column: 9 / -1;
+      grid-row: 1;
+    }
+
+    .recog__body {
+      grid-column: 1 / -1;
+      grid-row: 1 / span 2;
+    }
+
+    .recog__body :global(.head) {
+      padding-right: 36%;
+    }
+  }
+
+  @media (max-width: 560px) {
+    .recog__photo {
+      display: none;
+    }
+
+    .recog__body :global(.head) {
+      padding-right: 0;
+    }
+
+    .mile {
+      grid-template-columns: 1fr;
+      gap: var(--s-3);
+    }
+  }
+</style>

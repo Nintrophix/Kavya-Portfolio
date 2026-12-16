@@ -1,0 +1,129 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import Phase from '../components/Phase.astro';
+import { Image } from 'astro:assets';
+import { sections, photos } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Page not found', path: '/404' },
+];
+---
+
+<Base
+  title="Page not found"
+  description="The page you were looking for does not exist. Find your way back to the portfolio."
+  path="/404"
+  noindex
+>
+  <section class="nf wrap">
+    <Breadcrumbs items={crumbs} />
+    <div class="nf__body">
+      <p class="nf__code serif" aria-hidden="true">4<span class="nf__moon"><Image src={photos.hero.src} alt="" widths={[240, 480]} sizes="14rem" class="photo" /></span>4</p>
+      <h1 class="nf__title serif">Lost in the <em>dark.</em></h1>
+      <p class="nf__text">
+        This page does not exist, or it has moved. The links below lead back to familiar ground.
+      </p>
+      <div class="nf__home btn-row"><Button href="/" variant="solid" icon="left">Return home</Button></div>
+    </div>
+    <nav class="nf__nav" aria-label="Sections">
+      <ul>
+        {sections.map((s, i) => (
+          <li>
+            <a class="u-link" href={`/#${s.id}`}><Phase i={i} n={sections.length} /> {s.label}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  </section>
+</Base>
+
+<style>
+  .nf {
+    min-height: 100svh;
+    display: flex;
+    flex-direction: column;
+    padding-top: calc(var(--header-h) + var(--s-7));
+    padding-bottom: var(--s-7);
+  }
+
+  .nf__body {
+    flex: 1;
+    display: flex;
+    flex-direction: column;
+    justify-content: center;
+    padding-block: var(--s-8);
+  }
+
+  .nf__code {
+    display: flex;
+    align-items: center;
+    gap: 0.04em;
+    font-size: clamp(7rem, 4rem + 18vw, 20rem);
+    line-height: 0.8;
+    letter-spacing: -0.04em;
+  }
+
+  .nf__moon {
+    display: inline-block;
+    width: 0.62em;
+    height: 0.62em;
+    margin-inline: 0.06em;
+    border-radius: 50%;
+    overflow: hidden;
+  }
+
+  .nf__moon :global(img) {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .nf__moon :global(img) {
+      animation: nf-spin 120s linear infinite;
+    }
+  }
+
+  @keyframes nf-spin {
+    to {
+      transform: rotate(360deg);
+    }
+  }
+
+  .nf__title {
+    margin-top: var(--s-6);
+    font-size: var(--t-2xl);
+    line-height: 1;
+  }
+
+  .nf__title em {
+    color: var(--bone-2);
+  }
+
+  .nf__text {
+    margin-top: var(--s-4);
+    max-width: 38ch;
+    color: var(--bone-2);
+  }
+
+  .nf__home {
+    margin-top: var(--s-6);
+  }
+
+  .nf__nav ul {
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-2) var(--s-5);
+    padding-top: var(--s-4);
+    border-top: 1px solid var(--line);
+    font-size: var(--t-sm);
+    color: var(--bone-2);
+  }
+
+  .nf__nav .phase {
+    color: var(--bone-3);
+  }
+</style>

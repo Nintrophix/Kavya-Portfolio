@@ -1,0 +1,216 @@
+---
+import SectionHead from './SectionHead.astro';
+import Phase from './Phase.astro';
+import { experience } from '../data/site';
+
+const isCurrent = (end: string) => /present|current|now/i.test(end);
+---
+
+<section class="section section--paper exp" id="experience" aria-labelledby="experience-title">
+  <div class="wrap">
+    <SectionHead
+      index={2}
+      id="experience"
+      label="Experience"
+      title="Where I have"
+      italic="worked"
+    />
+
+    <ol class="exp__list">
+      {
+        experience.map((job, i) => (
+          <li class="exp__row" data-reveal>
+            <p class="exp__period mono">
+              {isCurrent(job.end) && (
+                <>
+                  <span class="exp__live" aria-hidden="true" />
+                  <span class="visually-hidden">Current role:</span>
+                </>
+              )}
+              <span>
+                {job.start} <span aria-hidden="true">&ndash;</span>
+                <span class="visually-hidden">to</span> {job.end}
+              </span>
+            </p>
+
+            <div class="exp__title">
+              <Phase class="exp__index" i={experience.length - 1 - i} n={experience.length} />
+              <h3 class="serif">{job.role}</h3>
+              <p class="label">{job.company}{job.location && <span class="exp__loc">, {job.location}</span>}</p>
+            </div>
+
+            <div class="exp__detail">
+              <p class="exp__summary">{job.summary}</p>
+              <ul class="exp__points">
+                {job.contributions.map((c) => (
+                  <li>{c}</li>
+                ))}
+              </ul>
+            </div>
+          </li>
+        ))
+      }
+    </ol>
+  </div>
+</section>
+
+<style>
+  .exp__list {
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .exp__row {
+    position: relative;
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-5);
+    row-gap: var(--s-4);
+    padding-block: var(--s-7);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .exp__row::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: -1px;
+    height: 1px;
+    width: 100%;
+    background: var(--paper-ink);
+    transform: scaleX(0);
+    transform-origin: left;
+    transition: transform var(--dur-3) var(--ease-out);
+  }
+
+  .exp__row:hover::before {
+    transform: scaleX(1);
+  }
+
+  .exp__period {
+    grid-column: 1 / span 3;
+    display: flex;
+    align-items: center;
+    gap: 0.6rem;
+    align-self: start;
+    padding-top: 0.6rem;
+    color: var(--paper-muted);
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+  }
+
+  .exp__live {
+    flex: none;
+    width: 0.45rem;
+    height: 0.45rem;
+    border-radius: 50%;
+    background: var(--signal);
+  }
+
+  .exp__title {
+    grid-column: 4 / span 4;
+    position: relative;
+  }
+
+  .exp__index {
+    position: absolute;
+    left: -2rem;
+    top: 0.95rem;
+    width: 1rem;
+    height: 1rem;
+    --phase-lit: var(--signal);
+    color: var(--paper-muted);
+    opacity: 0;
+    transform: translateX(-6px);
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .exp__row:hover .exp__index {
+    opacity: 1;
+    transform: none;
+  }
+
+  .exp__title h3 {
+    font-size: var(--t-xl);
+    line-height: 1;
+    transition: font-style var(--dur-1);
+  }
+
+  .exp__row:hover h3 {
+    font-style: italic;
+  }
+
+  .exp__title .label {
+    margin-top: var(--s-3);
+    font-size: var(--t-sm);
+  }
+
+  .exp__loc {
+    font-weight: 400;
+    color: var(--paper-muted);
+  }
+
+  .exp__detail {
+    grid-column: 8 / span 5;
+    padding-top: 0.35rem;
+  }
+
+  .exp__summary {
+    font-size: var(--t-base);
+    color: var(--paper-ink);
+  }
+
+  .exp__points {
+    margin-top: var(--s-4);
+    display: grid;
+    gap: var(--s-2);
+    color: var(--paper-muted);
+    font-size: var(--t-sm);
+  }
+
+  .exp__points li {
+    position: relative;
+    padding-left: 1.25rem;
+  }
+
+  .exp__points li::before {
+    content: '';
+    position: absolute;
+    left: 0;
+    top: 0.7em;
+    width: 0.6rem;
+    height: 1px;
+    background: currentColor;
+  }
+
+  @media (max-width: 900px) {
+    .exp__period {
+      grid-column: 1 / -1;
+      padding-top: 0;
+    }
+
+    .exp__title {
+      grid-column: 1 / -1;
+    }
+
+    .exp__index {
+      display: none;
+    }
+
+    .exp__detail {
+      grid-column: 1 / -1;
+    }
+  }
+
+  @media (min-width: 901px) and (max-width: 1200px) {
+    .exp__period {
+      grid-column: 1 / span 2;
+      flex-wrap: wrap;
+    }
+
+    .exp__title {
+      grid-column: 3 / span 5;
+    }
+  }
+</style>

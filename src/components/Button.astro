@@ -1,0 +1,75 @@
+---
+/**
+ * Shared button. Renders an <a> when `href` is given, otherwise a <button>.
+ *
+ * Ergonomics: at least 44px tall (48px default), a generous hit area, a round
+ * icon chip that signals direction, a visible focus ring and a press state.
+ * On small screens buttons inside a .btn-row stretch to full width.
+ */
+import type { HTMLAttributes } from 'astro/types';
+
+type Icon = 'down' | 'right' | 'left' | 'up-right' | 'copy';
+
+interface Props extends Omit<HTMLAttributes<'a'>, 'href'> {
+  href?: string;
+  variant?: 'solid' | 'ghost';
+  size?: 'md' | 'sm';
+  icon?: Icon;
+  external?: boolean;
+  type?: 'button' | 'submit';
+}
+
+const {
+  href,
+  variant = 'ghost',
+  size = 'md',
+  icon = 'right',
+  external = false,
+  type = 'button',
+  class: className,
+  ...rest
+} = Astro.props;
+
+const Tag = href ? 'a' : 'button';
+const linkAttrs = href
+  ? { href, ...(external ? { target: '_blank', rel: 'noopener noreferrer' } : {}) }
+  : { type };
+
+const paths: Record<Exclude<Icon, 'copy'>, string> = {
+  right: 'M4 12h15M13 6l6 6-6 6',
+  left: 'M20 12H5M11 6l-6 6 6 6',
+  down: 'M12 4v15M6 13l6 6 6-6',
+  'up-right': 'M7 17L17 7M8 7h9v9',
+};
+const roll = icon === 'down' ? 'y' : icon === 'copy' ? 'none' : 'x';
+---
+
+<Tag
+  class:list={['btn', `btn--${variant}`, `btn--${size}`, `btn--roll-${roll}`, `btn--icon-${icon}`, className]}
+  data-magnetic
+  {...linkAttrs}
+  {...rest}
+>
+  <span class="btn__label"><slot /></span>
+  <span class="btn__icon" aria-hidden="true">
+    {
+      icon === 'copy' ? (
+        <>
+          <svg class="btn__svg btn__svg--copy" viewBox="0 0 24 24">
+            <rect x="8" y="8" width="11" height="11" rx="1.5" />
+            <path d="M5 15V6.5A1.5 1.5 0 0 1 6.5 5H15" />
+          </svg>
+          <svg class="btn__svg btn__svg--check" viewBox="0 0 24 24">
+            <path d="M5 12.5l4.5 4.5L19 7.5" />
+          </svg>
+        </>
+      ) : (
+        <>
+          <svg class="btn__svg" viewBox="0 0 24 24"><path d={paths[icon]} /></svg>
+          <svg class="btn__svg btn__svg--next" viewBox="0 0 24 24"><path d={paths[icon]} /></svg>
+        </>
+      )
+    }
+  </span>
+  {external && <span class="visually-hidden">(opens in a new tab)</span>}
+</Tag>

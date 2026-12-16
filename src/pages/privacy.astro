@@ -1,0 +1,131 @@
+---
+import Base from '../layouts/Base.astro';
+import Breadcrumbs from '../components/Breadcrumbs.astro';
+import Button from '../components/Button.astro';
+import { person, fullName } from '../data/site';
+
+const crumbs = [
+  { name: 'Home', path: '/' },
+  { name: 'Privacy', path: '/privacy' },
+];
+// Update this date whenever the policy text changes.
+const updated = '15 December 2026';
+---
+
+<Base
+  title="Privacy policy"
+  description={`How the personal website of ${fullName} handles visitor data: no cookies, no analytics and no tracking.`}
+  path="/privacy"
+  breadcrumbs={crumbs}
+>
+  <article class="legal wrap">
+    <Breadcrumbs items={crumbs} />
+    <header class="legal__head">
+      <h1 class="serif">Privacy <em>policy</em></h1>
+      <p class="dateline">Last updated {updated}</p>
+    </header>
+
+    <div class="legal__body">
+      <section>
+        <h2 class="label">The short version</h2>
+        <p>
+          This is a personal portfolio. It does not use cookies, analytics, advertising or tracking scripts, and it
+          does not ask you for any personal information.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="label">What is collected</h2>
+        <p>
+          Like any website, the server that hosts this site may keep standard access logs, such as your IP address,
+          browser type and the pages requested. These logs are kept by the hosting provider for security and
+          reliability and are not used to identify or profile visitors.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="label">Fonts and third parties</h2>
+        <p>
+          All fonts and images are served from this website itself. No requests are made to third-party services when
+          you load a page. Links to external sites such as LinkedIn or GitHub take you to services with their own
+          privacy policies.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="label">Email</h2>
+        <p>
+          If you write to me, I will use your message and address only to reply. I will not share them or add you to
+          any mailing list.
+        </p>
+      </section>
+
+      <section>
+        <h2 class="label">Contact</h2>
+        <p>
+          Questions about this policy can be sent to <a class="u-link legal__link" href={`mailto:${person.email}`}>{person.email}</a>.
+        </p>
+      </section>
+
+      <p class="legal__back">
+        <Button href="/" icon="left">Back to the portfolio</Button>
+      </p>
+    </div>
+  </article>
+</Base>
+
+<style>
+  .legal {
+    padding-top: calc(var(--header-h) + var(--s-7));
+    padding-bottom: var(--s-9);
+  }
+
+  .legal__head {
+    margin-top: var(--s-7);
+    padding-bottom: var(--s-6);
+    border-bottom: 1px solid var(--line-strong);
+  }
+
+  .legal__head h1 {
+    font-size: var(--t-3xl);
+    line-height: 0.92;
+  }
+
+  .legal__head em {
+    color: var(--bone-2);
+  }
+
+  .legal__head .dateline {
+    margin-top: var(--s-4);
+    color: var(--bone-3);
+  }
+
+  .legal__body {
+    max-width: 44rem;
+    margin-left: auto;
+    margin-right: clamp(0rem, 8vw, 10rem);
+  }
+
+  .legal__body section {
+    padding-block: var(--s-6);
+    border-bottom: 1px solid var(--line);
+  }
+
+  .legal__body h2 {
+    color: var(--lamp);
+    margin-bottom: var(--s-3);
+  }
+
+  .legal__body p {
+    color: var(--bone-2);
+  }
+
+  .legal__link {
+    color: var(--bone);
+    background-size: 100% 1px;
+  }
+
+  .legal__back {
+    margin-top: var(--s-7);
+  }
+</style>

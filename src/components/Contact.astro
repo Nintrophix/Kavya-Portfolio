@@ -1,0 +1,196 @@
+---
+import { Image } from 'astro:assets';
+import Button from './Button.astro';
+import Phase from './Phase.astro';
+import { person, photos } from '../data/site';
+---
+
+<section class="section contact" id="contact" aria-labelledby="contact-title">
+  <div class="wrap contact__grid">
+    <div class="contact__main">
+      <p class="contact__meta" data-reveal>
+        <Phase class="contact__num" lit={1} />
+        <span class="label">Contact</span>
+      </p>
+
+      <h2 class="contact__title serif" id="contact-title">
+        <span data-reveal="mask" data-slide="0.08">Say</span>
+        <em data-reveal="mask" data-slide="-0.08" style="--d:1">hello.</em>
+      </h2>
+
+      <p class="contact__lede" data-reveal style="--d:2">
+        {person.contactNote}
+      </p>
+
+      <div class="contact__mail" data-reveal style="--d:3">
+        <a class="contact__email serif" href={`mailto:${person.email}`} data-cursor-text="Write">{person.email}</a>
+        <Button icon="copy" size="sm" data-copy={person.email}><span data-copy-label>Copy address</span></Button>
+        <span class="visually-hidden" role="status" aria-live="polite" data-copy-status></span>
+      </div>
+
+      <ul class="contact__social" data-reveal style="--d:4">
+        {
+          person.socials.map((s) => (
+            <li>
+              <a class="arrow-link" href={s.href} target="_blank" rel="noopener noreferrer me" data-magnetic>
+                <span class="label">{s.label}</span>
+                <span class="arrow" aria-hidden="true">&#8599;</span>
+                <span class="visually-hidden">(opens in a new tab)</span>
+              </a>
+            </li>
+          ))
+        }
+        {
+          person.resume && (
+            <li>
+              <a class="arrow-link" href={person.resume} download>
+                <span class="label">Download CV</span>
+                <span class="arrow" aria-hidden="true">&darr;</span>
+              </a>
+            </li>
+          )
+        }
+      </ul>
+    </div>
+
+    <figure class="contact__photo">
+      <div class="contact__frame" data-reveal="unveil">
+      <Image
+        src={photos.contact.src}
+        alt={photos.contact.alt}
+        widths={[360, 736]}
+        sizes="(max-width: 900px) 60vw, 30vw"
+        class="photo"
+        data-drift="0.1"
+      />
+      </div>
+    </figure>
+  </div>
+</section>
+
+<style>
+  .contact {
+    padding-bottom: var(--s-8);
+    overflow: hidden;
+  }
+
+  .contact__grid {
+    display: grid;
+    grid-template-columns: repeat(12, minmax(0, 1fr));
+    column-gap: var(--s-5);
+    align-items: end;
+  }
+
+  .contact__main {
+    grid-column: 1 / span 8;
+    position: relative;
+    z-index: 2;
+  }
+
+  .contact__meta {
+    display: flex;
+    gap: var(--s-4);
+    align-items: baseline;
+    padding-top: var(--s-3);
+    border-top: 1px solid var(--line-strong);
+  }
+
+  .contact__num {
+    align-self: center;
+    color: var(--bone-3);
+  }
+
+  .contact__title {
+    margin-top: var(--s-6);
+    font-size: clamp(4.5rem, 1rem + 14vw, 16rem);
+    line-height: 0.82;
+    letter-spacing: -0.03em;
+  }
+
+  .contact__title span,
+  .contact__title em {
+    display: block;
+  }
+
+  .contact__title em {
+    padding-left: 0.6em;
+    color: var(--bone-2);
+  }
+
+  .contact__lede {
+    margin-top: var(--s-6);
+    max-width: 34ch;
+    font-size: var(--t-lg);
+    line-height: 1.4;
+    color: var(--bone-2);
+  }
+
+  .contact__mail {
+    margin-top: var(--s-6);
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: var(--s-3) var(--s-5);
+  }
+
+  .contact__email {
+    font-size: var(--t-2xl);
+    line-height: 1.1;
+    overflow-wrap: anywhere;
+    background-image: linear-gradient(var(--signal), var(--signal));
+    background-size: 100% 2px;
+    background-position: 0 92%;
+    background-repeat: no-repeat;
+    transition:
+      color var(--dur-2) var(--ease-out),
+      background-size var(--dur-2) var(--ease-out);
+  }
+
+  .contact__email:hover {
+    color: var(--lamp);
+    background-size: 0% 2px;
+  }
+
+  .contact__social {
+    margin-top: var(--s-7);
+    display: flex;
+    flex-wrap: wrap;
+    gap: var(--s-3) var(--s-6);
+  }
+
+  .contact__social a {
+    padding-block: 0.75rem;
+    color: var(--bone-2);
+    transition: color var(--dur-1);
+  }
+
+  .contact__social a:hover {
+    color: var(--bone);
+  }
+
+  .contact__photo {
+    grid-column: 9 / span 4;
+    align-self: end;
+  }
+
+  .contact__photo :global(img) {
+    width: 100%;
+    aspect-ratio: 3 / 4;
+    object-fit: cover;
+  }
+
+  .contact__frame {
+    overflow: hidden;
+  }
+
+  @media (max-width: 900px) {
+    .contact__main {
+      grid-column: 1 / -1;
+    }
+
+    .contact__photo {
+      grid-column: 5 / -1;
+      margin-top: var(--s-7);
+    }
+  }
+</style>
