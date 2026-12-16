@@ -8,7 +8,7 @@ import Skills from '../components/Skills.astro';
 import Education from '../components/Education.astro';
 import Achievements from '../components/Achievements.astro';
 import Contact from '../components/Contact.astro';
-import { person, fullName, meta, education, experience } from '../data/site';
+import { person, fullName, meta, education, experience, isVisible } from '../data/site';
 
 const site = Astro.site!;
 const current = experience.find((r) => /present|current|now/i.test(r.end));
@@ -23,7 +23,7 @@ const schema = [
     jobTitle: person.role,
     description: person.intro,
     url: site.href,
-    email: `mailto:${person.email}`,
+    ...(person.email ? { email: `mailto:${person.email}` } : {}),
     image: new URL('/og.jpg', site).href,
     sameAs: person.socials.map((s) => s.href),
     ...(current ? { worksFor: { '@type': 'Organization', name: current.company } } : {}),
@@ -49,11 +49,11 @@ const schema = [
 
 <Base path="/" schema={schema} rail>
   <Hero />
-  <About />
-  <Experience />
-  <Projects />
-  <Skills />
-  <Education />
-  <Achievements />
+  {isVisible('about') && <About />}
+  {isVisible('experience') && <Experience />}
+  {isVisible('work') && <Projects />}
+  {isVisible('skills') && <Skills />}
+  {isVisible('education') && <Education />}
+  {isVisible('recognition') && <Achievements />}
   <Contact />
 </Base>

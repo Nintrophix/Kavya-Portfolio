@@ -1,0 +1,22 @@
+{
+  "show": true,
+  "navLabel": "Experience",
+  "label": "Experience",
+  "title": "Where I have",
+  "italic": "worked",
+  "items": [
+    {
+      "role": "Design Lead",
+      "company": "Logic Play Technical Club",
+      "location": "SRM IST, Chennai",
+      "start": "2026",
+      "end": "Present",
+      "summary": "Lead the club's design team and its visual identity for events.",
+      "contributions": [
+        "Design and finalise posters and promotional material for club events.",
+        "Helped run Stack Roulette, a mixed-tech-stack hackathon where teams drew a random tech stack, picked a problem statement and built an app with it.",
+        "Judged the Stack Roulette competition."
+      ]
+    }
+  ]
+}

@@ -1,18 +1,16 @@
 ---
 import Phase from './Phase.astro';
-import { sections } from '../data/site';
+import { sections, sectionIndex, type SectionCopy, type SectionId } from '../data/site';
 
 interface Props {
-  index: number;
-  label: string;
-  /** Heading text. Wrap a word in <em> via the `italic` prop for the serif italic accent. */
-  title: string;
-  italic?: string;
+  id: SectionId;
+  copy: SectionCopy;
   aside?: string;
-  id: string;
 }
 
-const { index, label, title, italic, aside, id } = Astro.props;
+const { id, copy, aside } = Astro.props;
+const { label, title, italic } = copy;
+const index = sectionIndex(id) + 1;
 ---
 
 <div class="head">

@@ -3,8 +3,9 @@ import Base from '../layouts/Base.astro';
 import Breadcrumbs from '../components/Breadcrumbs.astro';
 import Button from '../components/Button.astro';
 import Phase from '../components/Phase.astro';
+import moon from '../assets/photos/moon.jpg';
 import { Image } from 'astro:assets';
-import { sections, photos } from '../data/site';
+import { sections } from '../data/site';
 
 const crumbs = [
   { name: 'Home', path: '/' },
@@ -21,7 +22,7 @@ const crumbs = [
   <section class="nf wrap">
     <Breadcrumbs items={crumbs} />
     <div class="nf__body">
-      <p class="nf__code serif" aria-hidden="true">4<span class="nf__moon"><Image src={photos.hero.src} alt="" widths={[240, 480]} sizes="14rem" class="photo" /></span>4</p>
+      <p class="nf__code serif" aria-hidden="true">4<span class="nf__moon"><Image src={moon} alt="" widths={[240, 480]} sizes="14rem" class="photo" /></span>4</p>
       <h1 class="nf__title serif">Lost in the <em>dark.</em></h1>
       <p class="nf__text">
         This page does not exist, or it has moved. The links below lead back to familiar ground.

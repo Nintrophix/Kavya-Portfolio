@@ -74,8 +74,9 @@ a {
   text-decoration: none;
 }
 
+/* Text selection on dark backgrounds (light sections override below) */
 ::selection {
-  background: var(--signal);
+  background: #8c2f39;
   color: var(--bone);
 }
 

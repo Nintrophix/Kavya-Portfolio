@@ -4,7 +4,7 @@ import SectionHead from './SectionHead.astro';
 import FilmFrame from './FilmFrame.astro';
 import Button from './Button.astro';
 import Phase from './Phase.astro';
-import { projects } from '../data/site';
+import { projects, workCopy, ui } from '../data/site';
 import { phaseFor } from '../lib/phase';
 
 const slugify = (s: string) =>
@@ -13,13 +13,10 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-// Tracks are split across two "sides", like a record sleeve.
-const half = Math.ceil(projects.length / 2);
 const items = await Promise.all(
   projects.map(async (p, i) => {
-    const side = i < half ? 'Side A' : 'Side B';
     const preview = p.image ? (await getImage({ src: p.image.src, width: 480 })).src : undefined;
-    return { ...p, side, id: `project-${slugify(p.title)}-${i + 1}`, preview };
+    return { ...p, id: `project-${slugify(p.title)}-${i + 1}`, preview };
   }),
 );
 const isExternal = (href: string) => /^https?:\/\//.test(href);
@@ -27,21 +24,13 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
 <section class="section work" id="work" aria-labelledby="work-title">
   <div class="wrap">
-    <SectionHead
-      index={3}
-      id="work"
-      label="Selected work"
-      title="Selected"
-      italic="work"
-    />
+    <SectionHead id="work" copy={workCopy} />
 
     <nav class="tracks" aria-label="Project index">
       <ol>
         {
           items.map((p, i) => (
             <li data-reveal style={`--d:${i}`}>
-              {i === 0 && <p class="tracks__side label">Side A</p>}
-              {i === half && <p class="tracks__side label">Side B</p>}
               <a class="track" href={`#${p.id}`} data-track data-preview={p.preview} data-code={p.title} data-cursor-text="View">
                 <span class="track__code"><Phase i={i} n={items.length} /></span>
                 <span class="track__title serif">{p.title}</span>
@@ -69,7 +58,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
           <article class:list={['spread', { 'spread--feature': i === 0, 'spread--flip': i > 0 && i % 2 === 0 }]} id={p.id} aria-labelledby={`${p.id}-title`}>
             <div class="spread__media" data-reveal="unveil">
               <FilmFrame
-                side={p.side}
+                label={p.kind}
                 lit={phaseFor(i, items.length)}
                 image={p.image}
                 ratio={i === 0 ? [21, 9] : [16, 10]}
@@ -82,7 +71,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
               <p class="spread__meta" data-reveal>
                 <Phase class="spread__code" i={i} n={items.length} />
                 <span class="label">{p.kind}</span>
-                <span class="mono">{p.year}</span>
+                {p.year && <span class="mono">{p.year}</span>}
               </p>
               <h3 class="spread__title serif" id={`${p.id}-title`} data-reveal="mask">
                 {p.title}
@@ -94,7 +83,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
               <div class="spread__cols" data-reveal style="--d:2">
                 <div>
-                  <h4 class="label">Contribution</h4>
+                  <h4 class="label">{ui.contributionsHeading}</h4>
                   <ul class="spread__points">
                     {p.contributions.map((c) => (
                       <li>{c}</li>
@@ -102,7 +91,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
                   </ul>
                 </div>
                 <div>
-                  <h4 class="label">Tools</h4>
+                  <h4 class="label">{ui.toolsHeading}</h4>
                   <ul class="spread__tools mono">
                     {p.tools.map((t) => (
                       <li>{t}</li>
@@ -135,18 +124,9 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     margin-bottom: var(--s-9);
   }
 
-  .tracks__side {
-    padding-block: var(--s-5) var(--s-3);
-    color: var(--lamp);
-  }
-
-  .tracks li:first-child .tracks__side {
-    padding-top: 0;
-  }
-
   .track {
     display: grid;
-    grid-template-columns: 3.5rem auto 1fr auto 4rem;
+    grid-template-columns: 3.5rem auto 1fr auto minmax(4rem, auto);
     align-items: baseline;
     gap: var(--s-4);
     padding-block: var(--s-3);
@@ -198,6 +178,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
   .track__year {
     text-align: right;
+    white-space: nowrap;
     color: var(--bone-3);
   }
 

@@ -1,0 +1,20 @@
+{
+  "show": true,
+  "navLabel": "About",
+  "label": "About",
+  "title": "In my",
+  "italic": "own words",
+  "statement": "I like models that can explain their decisions, and software that puts them in front of the people who need them.",
+  "paragraphs": [
+    "I am studying for a B.Tech in Computer Science and Engineering at SRM Institute of Science and Technology in Chennai, with coursework across data structures and algorithms, databases, operating systems and computer networks.",
+    "Most of my work sits where machine learning meets everyday tools: credit risk models with clear reasons behind each decision, a health triage predictor, and an agentic analyst for ocean heatwave data. I also lead design for the Logic Play Technical Club."
+  ],
+  "interestsHeading": "Areas of interest",
+  "interests": ["Machine learning", "Explainable AI", "Climate and ocean data", "Algorithms"],
+  "asideHeading": "Off the clock",
+  "aside": ["Designing posters for club events", "Running and judging hackathons"],
+  "image": {
+    "src": "/src/assets/photos/lily.jpg",
+    "alt": "Two pale pink lilies with rain drops, photographed at night"
+  }
+}

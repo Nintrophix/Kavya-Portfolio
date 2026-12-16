@@ -1,0 +1,15 @@
+{
+  "show": true,
+  "navLabel": "Recognition",
+  "label": "Recognition",
+  "title": "Milestones &",
+  "italic": "recognition",
+  "items": [
+    { "year": "2026", "title": "Design Lead, Logic Play Technical Club", "detail": "Leads the design team behind the club's event posters and promotional material." },
+    { "year": "2026", "title": "Organiser and judge, Stack Roulette", "detail": "Helped run a mixed-tech-stack hackathon and judged the final builds." }
+  ],
+  "image": {
+    "src": "/src/assets/photos/fireworks.jpg",
+    "alt": "Gold fireworks bursting against a black night sky"
+  }
+}

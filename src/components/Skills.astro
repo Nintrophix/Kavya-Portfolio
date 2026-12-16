@@ -1,13 +1,13 @@
 ---
 import SectionHead from './SectionHead.astro';
 import Phase from './Phase.astro';
-import { skills } from '../data/site';
+import { skills, skillsCopy } from '../data/site';
 
 ---
 
 <section class="section skills" id="skills" aria-labelledby="skills-title">
   <div class="wrap">
-    <SectionHead index={4} id="skills" label="Skills & expertise" title="Skills &" italic="expertise" />
+    <SectionHead id="skills" copy={skillsCopy} />
 
     <div class="skills__grid">
       {

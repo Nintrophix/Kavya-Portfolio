@@ -9,7 +9,8 @@ import type { Photo } from '../data/site';
 import Phase from './Phase.astro';
 
 interface Props {
-  side: string;
+  /** Short text printed on the film edge, such as the project type. */
+  label?: string;
   lit: number;
   image?: Photo;
   sizes?: string;
@@ -17,12 +18,12 @@ interface Props {
   ratio?: [number, number];
 }
 
-const { side, lit, image, sizes = '(max-width: 900px) 92vw, 56vw', ratio = [16, 10] } = Astro.props;
+const { label = '', lit, image, sizes = '(max-width: 900px) 92vw, 56vw', ratio = [16, 10] } = Astro.props;
 ---
 
 <div class="film">
   <div class="film__edge mono" aria-hidden="true">
-    <span class="film__mark"><Phase lit={lit} /></span><span>{side}</span>
+    <span class="film__mark"><Phase lit={lit} /></span><span>{label}</span>
   </div>
   <div class="film__window" style={`aspect-ratio: ${ratio[0]} / ${ratio[1]}`}>
     {

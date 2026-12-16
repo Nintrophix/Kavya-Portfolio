@@ -1,6 +1,6 @@
 ---
 import Phase from './Phase.astro';
-import { person, meta, sections, fullName } from '../data/site';
+import { person, meta, sections, fullName, ui } from '../data/site';
 
 const year = new Date().getFullYear();
 const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
@@ -28,7 +28,7 @@ const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
       <div class="footer__elsewhere">
         <p class="label footer__heading">Elsewhere</p>
         <ul>
-          <li><a class="u-link" href={`mailto:${person.email}`}>{person.email}</a></li>
+          {person.email && <li><a class="u-link" href={`mailto:${person.email}`}>{person.email}</a></li>}
           {
             person.socials.map((s) => (
               <li>
@@ -44,7 +44,7 @@ const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
 
       <div class="footer__colophon">
         <p class="label footer__heading">Colophon</p>
-        <p>Set in Instrument Serif, Archivo and DM Mono. No cookies, no tracking.</p>
+        {ui.footerNote && <p>{ui.footerNote}</p>}
         <p><a class="u-link" href="/privacy">Privacy policy</a></p>
       </div>
     </div>
@@ -134,10 +134,12 @@ const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
   /* Oversized sign-off. Sized so the full name fits the measure. */
   .footer__sign {
     margin-top: var(--s-8);
-    font-size: clamp(3.5rem, 15.5vw, 17rem);
-    line-height: 0.78;
+    /* Wraps onto two lines, sized so the longest name still fits the width */
+    font-size: clamp(2.5rem, 14vw, 15rem);
+    line-height: 0.86;
     letter-spacing: -0.04em;
-    white-space: nowrap;
+    overflow-wrap: anywhere;
+    text-wrap: balance;
     color: var(--bone);
     /* Rises into place as the footer scrolls in (--p set by script) */
     translate: 0 calc((1 - var(--p, 1)) * 45%);
@@ -145,6 +147,7 @@ const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
   }
 
   .footer__sign em {
+    display: block;
     color: var(--bone-3);
   }
 
@@ -186,8 +189,7 @@ const span = year > meta.since ? `${meta.since}–${year}` : `${year}`;
     }
 
     .footer__sign {
-      white-space: normal;
-      font-size: clamp(3.5rem, 22vw, 6rem);
+      font-size: 15vw;
     }
 
     .footer__totop {

@@ -43,7 +43,10 @@ if (breadcrumbs?.length) {
     })),
   });
 }
-const jsonLd = graph.length ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }) : null;
+// "<" is escaped so text from the admin page can never close the script element.
+const jsonLd = graph.length
+  ? JSON.stringify({ '@context': 'https://schema.org', '@graph': graph }).replace(/</g, '\\u003c')
+  : null;
 ---
 
 <!doctype html>

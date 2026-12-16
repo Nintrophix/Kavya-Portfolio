@@ -1,0 +1,14 @@
+{
+  "show": true,
+  "navLabel": "Skills",
+  "label": "Skills & expertise",
+  "title": "Skills &",
+  "italic": "expertise",
+  "groups": [
+    { "name": "Languages", "note": "What I write day to day, from systems work to the web.", "items": ["Python", "C", "Java", "JavaScript", "SQL", "HTML", "CSS"] },
+    { "name": "AI and machine learning", "note": "Models, ensembles and the tools to explain them.", "items": ["Machine learning", "LightGBM", "XGBoost", "Logistic regression", "Stacked ensembles", "SHAP", "Pandas"] },
+    { "name": "Frameworks and databases", "note": "For turning models and data into working apps.", "items": ["Flask", "Streamlit", "MySQL", "PostgreSQL"] },
+    { "name": "Core computer science", "note": "The foundations under every project.", "items": ["Object-oriented programming", "Data structures", "Greedy algorithms", "Dijkstra's algorithm", "DBMS", "Operating systems"] },
+    { "name": "Tools", "note": "Everyday workflow.", "items": ["Git", "GitHub", "VS Code", "Google Colab"] }
+  ]
+}
