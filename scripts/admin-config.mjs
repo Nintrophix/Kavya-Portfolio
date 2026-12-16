@@ -5,7 +5,7 @@
  */
 import { writeFileSync } from 'node:fs';
 
-const SITE = 'https://kavya-portfolio-eight-rosy.vercel.app';
+const SITE = 'https://kavya-balakrishnan.vercel.app';
 const REPO = 'Nintrophix/Kavya-Portfolio';
 
 const str = (label, name, extra = {}) => ({ label, name, widget: 'string', ...extra });

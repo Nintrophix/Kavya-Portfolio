@@ -7,7 +7,7 @@ scroll effects, navigation and the copy-email button.
 ## Editing the content (admin page)
 
 Everything on the page is edited at **`/admin`**
-(https://kavya-portfolio-eight-rosy.vercel.app/admin/), with no code involved:
+(https://kavya-balakrishnan.vercel.app/admin/), with no code involved:
 
 - Each section (Intro, About, Experience, Work, Skills, Education,
   Recognition, Contact) has its own form.
@@ -36,8 +36,8 @@ repository the editor owns and never expires.)
 1. **Create the GitHub App** on the account that owns the repository
    (GitHub, Settings, Developer settings, GitHub Apps, New GitHub App):
    - GitHub App name: anything, for example `Kavya Portfolio Admin`
-   - Homepage URL: `https://kavya-portfolio-eight-rosy.vercel.app`
-   - Callback URL: `https://kavya-portfolio-eight-rosy.vercel.app/api/callback`
+   - Homepage URL: `https://kavya-balakrishnan.vercel.app`
+   - Callback URL: `https://kavya-balakrishnan.vercel.app/api/callback`
    - Expire user authorization tokens: **on**
    - Request user authorization (OAuth) during installation: off
    - Webhook, Active: **off**
