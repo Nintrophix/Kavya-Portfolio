@@ -7,7 +7,7 @@
     "name": "github",
     "repo": "Nintrophix/Kavya-Portfolio",
     "branch": "main",
-    "base_url": "https://kavya-portfolio-eight-rosy.vercel.app",
+    "base_url": "https://kavya-balakrishnan.vercel.app",
     "auth_endpoint": "api/auth",
     "commit_messages": {
       "update": "Update {{slug}} from the admin page",
@@ -16,8 +16,8 @@
     }
   },
   "local_backend": true,
-  "site_url": "https://kavya-portfolio-eight-rosy.vercel.app",
-  "display_url": "https://kavya-portfolio-eight-rosy.vercel.app",
+  "site_url": "https://kavya-balakrishnan.vercel.app",
+  "display_url": "https://kavya-balakrishnan.vercel.app",
   "logo_url": "/favicon.svg",
   "media_folder": "src/assets/photos",
   "public_folder": "/src/assets/photos",

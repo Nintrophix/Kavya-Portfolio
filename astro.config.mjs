@@ -5,7 +5,7 @@ export default defineConfig({
   // The live address. Change it here (and in scripts/admin-config.mjs) if a
   // custom domain is added. Used for canonical URLs, Open Graph tags,
   // sitemap.xml, robots.txt and llms.txt.
-  site: 'https://kavya-portfolio-eight-rosy.vercel.app',
+  site: 'https://kavya-balakrishnan.vercel.app',
   trailingSlash: 'never',
   build: { format: 'file' },
   compressHTML: true,

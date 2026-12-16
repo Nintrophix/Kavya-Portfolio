@@ -5,7 +5,7 @@
 import { randomBytes, timingSafeEqual } from 'node:crypto';
 
 /** The only site allowed to receive a token. Override with SITE_ORIGIN for a custom domain. */
-export const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://kavya-portfolio-eight-rosy.vercel.app').replace(/\/+$/, '');
+export const SITE_ORIGIN = (process.env.SITE_ORIGIN || 'https://kavya-balakrishnan.vercel.app').replace(/\/+$/, '');
 
 export const CALLBACK_URL = `${SITE_ORIGIN}/api/callback`;
 
