@@ -1,0 +1,320 @@
+---
+/**
+ * Background music toggle. Browsers do not allow sound to start by itself,
+ * so the music starts muted and plays (in a seamless loop) once the visitor
+ * turns it on. The file is only downloaded on that first press.
+ */
+interface Props {
+  src?: string;
+}
+const { src = '/audio/soundtrack.mp3' } = Astro.props;
+---
+
+<button
+  class="sound btn btn--ghost btn--sm"
+  type="button"
+  aria-label="Background music"
+  aria-pressed="false"
+  data-sound
+  data-src={src}
+  data-state="off"
+  data-magnetic
+>
+  <span class="sound__text" aria-hidden="true">
+    <span class="sound__word sound__word--off">Sound off</span>
+    <span class="sound__word sound__word--on">Sound on</span>
+  </span>
+  <span class="btn__icon sound__chip" aria-hidden="true">
+    <span class="sound__bars"><i></i><i></i><i></i><i></i></span>
+    <span class="sound__ring"></span>
+  </span>
+</button>
+
+<style>
+  .sound {
+    --on: var(--lamp);
+    overflow: visible;
+    transition:
+      background-color var(--dur-2) var(--ease-out),
+      border-color var(--dur-2) var(--ease-out),
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  /* Press: the pill squishes down under the finger, then springs back on release */
+  .sound:active {
+    transform: scale(0.92);
+    transition-duration: 0.08s;
+  }
+
+  .sound[data-state='on'] {
+    border-color: color-mix(in srgb, var(--on) 60%, transparent);
+  }
+
+  /* Label rolls between the two states */
+  .sound__text {
+    position: relative;
+    display: inline-grid;
+    overflow: hidden;
+    height: 1.2em;
+    line-height: 1.2;
+  }
+
+  .sound__word {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.45s var(--ease-out),
+      opacity 0.3s var(--ease-out);
+  }
+
+  .sound__word--on {
+    transform: translateY(110%);
+    opacity: 0;
+  }
+
+  .sound[data-state='on'] .sound__word--off {
+    transform: translateY(-110%);
+    opacity: 0;
+  }
+
+  .sound[data-state='on'] .sound__word--on {
+    transform: none;
+    opacity: 1;
+  }
+
+  /* Chip turns lamp-gold while music plays */
+  .sound__chip {
+    overflow: visible;
+    transition:
+      background-color var(--dur-2) var(--ease-out),
+      transform 0.5s cubic-bezier(0.34, 1.56, 0.64, 1);
+  }
+
+  .sound[data-state='on'] .sound__chip {
+    background: var(--on);
+  }
+
+  .sound:active .sound__chip {
+    transform: scale(0.86);
+    transition-duration: 0.08s;
+  }
+
+  /* Equaliser: flat dots when muted, rising bars when playing */
+  .sound__bars {
+    display: flex;
+    align-items: center;
+    gap: 2px;
+    height: 46%;
+  }
+
+  .sound__bars i {
+    width: 2px;
+    height: 100%;
+    border-radius: 2px;
+    background: currentColor;
+    transform: scaleY(0.2);
+    transition: transform 0.35s var(--ease-out);
+  }
+
+  .sound[data-state='on'] .sound__bars i {
+    transform: scaleY(1);
+  }
+
+  /* Ring that ripples out from the chip on every press */
+  .sound__ring {
+    position: absolute;
+    inset: 0;
+    border-radius: 50%;
+    border: 1.5px solid var(--on);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  .sound.is-pressed .sound__ring {
+    animation: sound-ring 0.6s var(--ease-out);
+  }
+
+  @keyframes sound-ring {
+    from {
+      opacity: 0.9;
+      transform: scale(1);
+    }
+    to {
+      opacity: 0;
+      transform: scale(2.1);
+    }
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sound[data-state='on'] .sound__bars i {
+      animation: sound-eq 0.9s ease-in-out infinite alternate;
+    }
+
+    .sound__bars i:nth-child(2) {
+      animation-delay: -0.45s !important;
+      animation-duration: 0.7s !important;
+    }
+
+    .sound__bars i:nth-child(3) {
+      animation-delay: -0.2s !important;
+      animation-duration: 1.05s !important;
+    }
+
+    .sound__bars i:nth-child(4) {
+      animation-delay: -0.6s !important;
+      animation-duration: 0.8s !important;
+    }
+
+    /* Waiting for the file: bars breathe together */
+    .sound[data-state='loading'] .sound__bars i {
+      animation: sound-wait 0.8s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes sound-eq {
+    0% {
+      transform: scaleY(0.25);
+    }
+    50% {
+      transform: scaleY(1);
+    }
+    100% {
+      transform: scaleY(0.5);
+    }
+  }
+
+  @keyframes sound-wait {
+    from {
+      transform: scaleY(0.2);
+    }
+    to {
+      transform: scaleY(0.55);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sound,
+    .sound__chip,
+    .sound__word,
+    .sound__bars i {
+      transition: none;
+    }
+
+    .sound.is-pressed .sound__ring {
+      animation: none;
+    }
+  }
+
+  /* Phones: just the round chip, still a full 44px target */
+  @media (max-width: 600px) {
+    .sound {
+      padding: var(--pad);
+      gap: 0;
+    }
+
+    .sound__text {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-sound]');
+
+  if (button && 'AudioContext' in window) {
+    const VOLUME = 0.55;
+    const FADE_IN = 1.4;
+    const FADE_OUT = 0.4;
+
+    let ctx: AudioContext | undefined;
+    let gain: GainNode | undefined;
+    let ready: Promise<void> | undefined;
+    let on = false;
+    let suspendTimer = 0;
+
+    const setState = (state: 'off' | 'loading' | 'on') => {
+      button.dataset.state = state;
+      button.setAttribute('aria-pressed', String(state !== 'off'));
+    };
+
+    /** First press only: download, decode and start the loop (silently). */
+    const prepare = () =>
+      (ready ??= (async () => {
+        ctx = new AudioContext();
+        gain = ctx.createGain();
+        gain.gain.value = 0;
+        gain.connect(ctx.destination);
+        const response = await fetch(button.dataset.src!);
+        if (!response.ok) throw new Error(`Music file returned ${response.status}`);
+        const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true; // Web Audio loops with no gap between repeats
+        source.connect(gain);
+        source.start();
+      })());
+
+    const fadeTo = (value: number, seconds: number) => {
+      if (!ctx || !gain) return;
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(value, now + seconds);
+    };
+
+    const play = async () => {
+      clearTimeout(suspendTimer);
+      await ctx?.resume();
+      fadeTo(VOLUME, FADE_IN);
+    };
+
+    /** Fade out, then pause the audio engine so it costs nothing while muted. */
+    const quiet = () => {
+      fadeTo(0, FADE_OUT);
+      clearTimeout(suspendTimer);
+      suspendTimer = window.setTimeout(() => ctx?.suspend(), FADE_OUT * 1000 + 50);
+    };
+
+    button.addEventListener('click', async () => {
+      // Tactile feedback: ripple ring, and a short tap on phones that support it
+      button.classList.remove('is-pressed');
+      void button.offsetWidth;
+      button.classList.add('is-pressed');
+      navigator.vibrate?.(10);
+
+      on = !on;
+      if (!on) {
+        setState('off');
+        quiet();
+        return;
+      }
+
+      setState(ready ? 'on' : 'loading');
+      try {
+        await prepare();
+        if (!on) return; // Turned off again while loading
+        setState('on');
+        await play();
+      } catch (error) {
+        console.warn('Background music could not play:', error);
+        ready = undefined;
+        on = false;
+        setState('off');
+      }
+    });
+
+    button.addEventListener('animationend', (e) => {
+      if (e.animationName === 'sound-ring' || (e.target as Element).classList.contains('sound__ring')) {
+        button.classList.remove('is-pressed');
+      }
+    });
+
+    // Fade out when the tab is hidden, and back in when the visitor returns
+    document.addEventListener('visibilitychange', () => {
+      if (!on || !ctx) return;
+      if (document.hidden) quiet();
+      else play();
+    });
+  } else if (button) {
+    button.hidden = true;
+  }
+</script>
