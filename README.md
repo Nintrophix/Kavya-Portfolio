@@ -152,9 +152,9 @@ npm run preview   # serve the built site
 - **Share image and favicons:** edit `public/favicon.svg`, then run
   `node scripts/make-images.mjs` to regenerate the PNG icons and `og.jpg`.
 - **Background music:** `public/audio/soundtrack.mp3`, played in a loop by
-  the Sound button in the header (`src/components/SoundToggle.astro`). It
-  starts muted, because browsers block sound until the visitor asks for it,
-  and the file is only downloaded on the first press. To change the track,
+  the Sound button in the header (`src/components/SoundToggle.astro`). It is
+  on by default; browsers block sound until the visitor interacts, so it
+  starts on the first click, tap or key press. Muting is remembered. To change the track,
   replace the file and keep the name.
 - **Privacy page:** its text is in `src/pages/privacy.astro`. Update it if
   analytics or forms are ever added.
