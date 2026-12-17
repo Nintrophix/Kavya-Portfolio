@@ -446,7 +446,10 @@ function initCursor() {
       return;
     }
     cursor.classList.remove('is-hidden');
-    if (link) {
+    // Quiet controls (the sound toggle) keep the plain dot instead of the hover disc
+    if (el.closest('[data-cursor-quiet]')) {
+      reset();
+    } else if (link) {
       setSize(44, 44, '50%');
     } else if (textTags.has(el.tagName) && el.textContent?.trim()) {
       const size = Math.min(48, Math.max(18, parseFloat(getComputedStyle(el).fontSize) * 1.1));

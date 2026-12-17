@@ -1,0 +1,277 @@
+---
+/**
+ * Background music toggle. Browsers do not allow sound to start by itself,
+ * so the music starts muted and plays (in a seamless loop) once the visitor
+ * turns it on. The file is only downloaded on that first press.
+ */
+interface Props {
+  src?: string;
+}
+const { src = '/audio/soundtrack.mp3' } = Astro.props;
+---
+
+<button
+  class="sound"
+  type="button"
+  aria-label="Background music"
+  aria-pressed="false"
+  data-sound
+  data-src={src}
+  data-state="off"
+  data-cursor-quiet
+>
+  <span class="sound__hint label" aria-hidden="true">
+    <span class="sound__word sound__word--off">Sound off</span>
+    <span class="sound__word sound__word--on">Sound on</span>
+  </span>
+  <span class="sound__bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+</button>
+
+<style>
+  /* A quiet glyph in the header's muted tone: no border, no fill. */
+  .sound {
+    position: relative;
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    width: 2.75rem;
+    height: 2.75rem;
+    padding: 0;
+    border: 0;
+    background: none;
+    color: var(--bone-3);
+    cursor: pointer;
+    -webkit-tap-highlight-color: transparent;
+    touch-action: manipulation;
+    transition: color var(--dur-2) var(--ease-out);
+  }
+
+  .sound:hover,
+  .sound:focus-visible,
+  .sound[data-state='on'] {
+    color: var(--bone-2);
+  }
+
+  .sound:focus-visible {
+    outline: 1px solid var(--bone-3);
+    outline-offset: -4px;
+    border-radius: 50%;
+  }
+
+  /* Four thin bars: resting dots when muted, a slow sway when playing */
+  .sound__bars {
+    display: flex;
+    align-items: center;
+    gap: 3px;
+    height: 0.9rem;
+    transition: transform 0.4s cubic-bezier(0.34, 1.4, 0.64, 1);
+  }
+
+  .sound__bars i {
+    width: 1.5px;
+    height: 100%;
+    border-radius: 1px;
+    background: currentColor;
+    transform: scaleY(0.18);
+    transition: transform 0.5s var(--ease-out);
+  }
+
+  .sound[data-state='on'] .sound__bars i {
+    transform: scaleY(0.6);
+  }
+
+  /* Click: the glyph dips under the press and settles back, nothing more */
+  .sound:active .sound__bars {
+    transform: scale(0.82);
+    transition-duration: 0.08s;
+  }
+
+  /* State word, shown only while pointing at the button */
+  .sound__hint {
+    position: absolute;
+    right: 100%;
+    display: inline-grid;
+    overflow: hidden;
+    color: var(--bone-3);
+    white-space: nowrap;
+    opacity: 0;
+    transform: translateX(4px);
+    pointer-events: none;
+    transition:
+      opacity var(--dur-2) var(--ease-out),
+      transform var(--dur-2) var(--ease-out);
+  }
+
+  .sound:hover .sound__hint,
+  .sound:focus-visible .sound__hint {
+    opacity: 1;
+    transform: none;
+  }
+
+  .sound__word {
+    grid-area: 1 / 1;
+    transition:
+      transform 0.4s var(--ease-out),
+      opacity 0.3s var(--ease-out);
+  }
+
+  .sound__word--on,
+  .sound[data-state='on'] .sound__word--off {
+    opacity: 0;
+    transform: translateY(100%);
+  }
+
+  .sound[data-state='on'] .sound__word--on {
+    opacity: 1;
+    transform: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sound[data-state='on'] .sound__bars i {
+      animation: sound-sway 1.8s ease-in-out infinite alternate;
+    }
+
+    .sound__bars i:nth-child(2) {
+      animation-delay: -0.9s !important;
+      animation-duration: 1.5s !important;
+    }
+
+    .sound__bars i:nth-child(3) {
+      animation-delay: -0.4s !important;
+      animation-duration: 2.1s !important;
+    }
+
+    .sound__bars i:nth-child(4) {
+      animation-delay: -1.2s !important;
+      animation-duration: 1.7s !important;
+    }
+
+    .sound[data-state='loading'] .sound__bars i {
+      animation: sound-wait 1s ease-in-out infinite alternate;
+    }
+  }
+
+  @keyframes sound-sway {
+    from {
+      transform: scaleY(0.3);
+    }
+    to {
+      transform: scaleY(0.85);
+    }
+  }
+
+  @keyframes sound-wait {
+    from {
+      transform: scaleY(0.18);
+    }
+    to {
+      transform: scaleY(0.4);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .sound,
+    .sound__bars,
+    .sound__bars i,
+    .sound__hint,
+    .sound__word {
+      transition: none;
+    }
+  }
+
+  @media (hover: none) {
+    .sound__hint {
+      display: none;
+    }
+  }
+</style>
+
+<script>
+  const button = document.querySelector<HTMLButtonElement>('[data-sound]');
+
+  if (button && 'AudioContext' in window) {
+    const VOLUME = 0.55;
+    const FADE_IN = 1.4;
+    const FADE_OUT = 0.4;
+
+    let ctx: AudioContext | undefined;
+    let gain: GainNode | undefined;
+    let ready: Promise<void> | undefined;
+    let on = false;
+    let suspendTimer = 0;
+
+    const setState = (state: 'off' | 'loading' | 'on') => {
+      button.dataset.state = state;
+      button.setAttribute('aria-pressed', String(state !== 'off'));
+    };
+
+    /** First press only: download, decode and start the loop (silently). */
+    const prepare = () =>
+      (ready ??= (async () => {
+        ctx = new AudioContext();
+        gain = ctx.createGain();
+        gain.gain.value = 0;
+        gain.connect(ctx.destination);
+        const response = await fetch(button.dataset.src!);
+        if (!response.ok) throw new Error(`Music file returned ${response.status}`);
+        const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        const source = ctx.createBufferSource();
+        source.buffer = buffer;
+        source.loop = true; // Web Audio loops with no gap between repeats
+        source.connect(gain);
+        source.start();
+      })());
+
+    const fadeTo = (value: number, seconds: number) => {
+      if (!ctx || !gain) return;
+      const now = ctx.currentTime;
+      gain.gain.cancelScheduledValues(now);
+      gain.gain.setValueAtTime(gain.gain.value, now);
+      gain.gain.linearRampToValueAtTime(value, now + seconds);
+    };
+
+    const play = async () => {
+      clearTimeout(suspendTimer);
+      await ctx?.resume();
+      fadeTo(VOLUME, FADE_IN);
+    };
+
+    /** Fade out, then pause the audio engine so it costs nothing while muted. */
+    const quiet = () => {
+      fadeTo(0, FADE_OUT);
+      clearTimeout(suspendTimer);
+      suspendTimer = window.setTimeout(() => ctx?.suspend(), FADE_OUT * 1000 + 50);
+    };
+
+    button.addEventListener('click', async () => {
+      on = !on;
+      if (!on) {
+        setState('off');
+        quiet();
+        return;
+      }
+
+      setState(ready ? 'on' : 'loading');
+      try {
+        await prepare();
+        if (!on) return; // Turned off again while loading
+        setState('on');
+        await play();
+      } catch (error) {
+        console.warn('Background music could not play:', error);
+        ready = undefined;
+        on = false;
+        setState('off');
+      }
+    });
+
+    // Fade out when the tab is hidden, and back in when the visitor returns
+    document.addEventListener('visibilitychange', () => {
+      if (!on || !ctx) return;
+      if (document.hidden) quiet();
+      else play();
+    });
+  } else if (button) {
+    button.hidden = true;
+  }
+</script>

@@ -1,5 +1,6 @@
 ---
 import Phase from './Phase.astro';
+import SoundToggle from './SoundToggle.astro';
 import { person, sections } from '../data/site';
 
 ---
@@ -18,6 +19,9 @@ import { person, sections } from '../data/site';
 
     <span class="progress" aria-hidden="true"><span data-progress-bar></span></span>
 
+    <div class="bar__end">
+    <SoundToggle />
+
     <button
       class="menu-btn btn btn--ghost btn--sm"
       type="button"
@@ -32,6 +36,7 @@ import { person, sections } from '../data/site';
       </span>
       <span class="btn__icon menu-btn__icon" aria-hidden="true"><i></i><i></i></span>
     </button>
+    </div>
   </div>
 
   <div class="menu" id="menu" data-menu hidden>
@@ -174,6 +179,12 @@ import { person, sections } from '../data/site';
       opacity: 0;
       transform: translateY(70%);
     }
+  }
+
+  .bar__end {
+    display: flex;
+    align-items: center;
+    gap: var(--s-2, 0.5rem);
   }
 
   .menu-btn {
