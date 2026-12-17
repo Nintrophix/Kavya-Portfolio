@@ -1,12 +1,11 @@
 {
-  "firstName": "Kavya",
+  "firstName": "Gayvya",
   "lastName": "Balakrishnan",
   "role": "Computer Science Student",
   "focus": "Machine Learning",
   "location": "Chennai, India",
   "intro": "Computer science undergraduate at SRM Institute of Science and Technology, building machine learning models and the tools that put them to work.",
   "edition": "2026",
-  "seoDescription": "",
   "editionLabel": "Portfolio",
   "locationLabel": "Based in",
   "primaryButton": "Selected work",
@@ -15,5 +14,6 @@
     "src": "/src/assets/photos/moon.jpg",
     "alt": "Hand-painted full moon in grey and bone tones on a black canvas"
   },
-  "footerNote": "Set in Instrument Serif, Archivo and DM Mono. No cookies, no tracking."
+  "footerNote": "Set in Instrument Serif, Archivo and DM Mono. No cookies, no tracking.",
+  "seoDescription": ""
 }
