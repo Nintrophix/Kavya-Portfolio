@@ -1,8 +1,8 @@
 ---
 /**
- * Background music toggle. Browsers do not allow sound to start by itself,
- * so the music starts muted and plays (in a seamless loop) once the visitor
- * turns it on. The file is only downloaded on that first press.
+ * Background music toggle, on by default. Browsers block sound until the
+ * visitor interacts with the page, so the music (a seamless loop) starts on
+ * the first click, tap or key press. Muting is remembered in localStorage.
  */
 interface Props {
   src?: string;
@@ -14,10 +14,10 @@ const { src = '/audio/soundtrack.mp3' } = Astro.props;
   class="sound"
   type="button"
   aria-label="Background music"
-  aria-pressed="false"
+  aria-pressed="true"
   data-sound
   data-src={src}
-  data-state="off"
+  data-state="on"
   data-cursor-quiet
 >
   <span class="sound__hint label" aria-hidden="true">
@@ -193,28 +193,53 @@ const { src = '/audio/soundtrack.mp3' } = Astro.props;
     const VOLUME = 0.55;
     const FADE_IN = 1.4;
     const FADE_OUT = 0.4;
+    const PREF = 'portfolio-sound';
 
     let ctx: AudioContext | undefined;
     let gain: GainNode | undefined;
+    let bytes: Promise<ArrayBuffer> | undefined;
     let ready: Promise<void> | undefined;
-    let on = false;
     let suspendTimer = 0;
+    let unlocked = false;
+
+    /** Sound is on unless the visitor muted it on an earlier visit. */
+    const savedOff = (() => {
+      try {
+        return localStorage.getItem(PREF) === 'off';
+      } catch {
+        return false;
+      }
+    })();
+    let on = !savedOff;
+
+    const remember = () => {
+      try {
+        if (on) localStorage.removeItem(PREF);
+        else localStorage.setItem(PREF, 'off');
+      } catch {
+        // Storage blocked: the choice lasts for this page only.
+      }
+    };
 
     const setState = (state: 'off' | 'loading' | 'on') => {
       button.dataset.state = state;
       button.setAttribute('aria-pressed', String(state !== 'off'));
     };
 
-    /** First press only: download, decode and start the loop (silently). */
+    const download = () =>
+      (bytes ??= fetch(button.dataset.src!).then((r) => {
+        if (!r.ok) throw new Error(`Music file returned ${r.status}`);
+        return r.arrayBuffer();
+      }));
+
+    /** Needs a click, tap or key press first: browsers block sound before that. */
     const prepare = () =>
       (ready ??= (async () => {
         ctx = new AudioContext();
         gain = ctx.createGain();
         gain.gain.value = 0;
         gain.connect(ctx.destination);
-        const response = await fetch(button.dataset.src!);
-        if (!response.ok) throw new Error(`Music file returned ${response.status}`);
-        const buffer = await ctx.decodeAudioData(await response.arrayBuffer());
+        const buffer = await ctx.decodeAudioData((await download()).slice(0));
         const source = ctx.createBufferSource();
         source.buffer = buffer;
         source.loop = true; // Web Audio loops with no gap between repeats
@@ -243,26 +268,45 @@ const { src = '/audio/soundtrack.mp3' } = Astro.props;
       suspendTimer = window.setTimeout(() => ctx?.suspend(), FADE_OUT * 1000 + 50);
     };
 
-    button.addEventListener('click', async () => {
-      on = !on;
-      if (!on) {
-        setState('off');
-        quiet();
-        return;
-      }
-
-      setState(ready ? 'on' : 'loading');
+    const start = async () => {
       try {
         await prepare();
-        if (!on) return; // Turned off again while loading
+        if (!on) return; // Muted again while loading
         setState('on');
         await play();
       } catch (error) {
         console.warn('Background music could not play:', error);
         ready = undefined;
+        bytes = undefined;
         on = false;
         setState('off');
       }
+    };
+
+    setState(on ? 'on' : 'off');
+    if (on) download().catch(() => {}); // Fetch early so the music is ready at the first interaction
+
+    // The first click, tap or key press anywhere starts the music (unless it is a press on the toggle itself)
+    const gestures = ['pointerdown', 'keydown', 'touchend'] as const;
+    const unlock = (e: Event) => {
+      if (unlocked) return;
+      unlocked = true;
+      gestures.forEach((type) => window.removeEventListener(type, unlock, true));
+      if (on && !button.contains(e.target as Node)) start();
+    };
+    gestures.forEach((type) => window.addEventListener(type, unlock, true));
+
+    button.addEventListener('click', () => {
+      unlocked = true;
+      on = !on;
+      remember();
+      if (!on) {
+        setState('off');
+        quiet();
+        return;
+      }
+      setState(ready ? 'on' : 'loading');
+      start();
     });
 
     // Fade out when the tab is hidden, and back in when the visitor returns
