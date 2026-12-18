@@ -5,6 +5,7 @@ import { achievements, photos, recognitionCopy } from '../data/site';
 ---
 
 <section class="section recog" id="recognition" aria-labelledby="recognition-title">
+  <canvas class="recog__fireworks" aria-hidden="true" data-fireworks></canvas>
   <div class="wrap recog__grid">
     {photos.achievements && (
     <figure class="recog__photo">
@@ -43,7 +44,20 @@ import { achievements, photos, recognitionCopy } from '../data/site';
 
 <style>
   .recog {
+    position: relative;
+    isolation: isolate;
     background: var(--ink-2);
+  }
+
+  /* Fireworks drift behind the content, faint enough to keep the text readable */
+  .recog__fireworks {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    opacity: 0.6;
+    pointer-events: none;
   }
 
   .recog__grid {
@@ -137,3 +151,10 @@ import { achievements, photos, recognitionCopy } from '../data/site';
     }
   }
 </style>
+
+<script>
+  import { startFireworks } from '../scripts/fireworks.js';
+
+  const canvas = document.querySelector('[data-fireworks]');
+  if (canvas instanceof HTMLCanvasElement) startFireworks(canvas);
+</script>
