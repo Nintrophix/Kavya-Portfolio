@@ -7,7 +7,7 @@ export function startFireworks(canvas) {
   let width = 0, height = 0, dpr = 1, raf = 0, last = 0, next = 0;
   let visible = false, stopped = false, particles = [];
 
-  const TRAIL = 0.18; // seconds of travel shown as a streak
+  const TRAIL = 0.26; // seconds of travel shown as a streak
   const random = (min, max) => min + Math.random() * (max - min);
   const active = () => !stopped && visible && !document.hidden && !reduce;
 
@@ -28,7 +28,7 @@ export function startFireworks(canvas) {
     const y = random(height * 0.2, height * 0.62);
     const count = Math.floor(random(30, 51));
     for (let i = 0; i < count; i++) {
-      const a = Math.random() * Math.PI * 2, speed = random(45, 110);
+      const a = Math.random() * Math.PI * 2, speed = random(52, 125);
       particles.push({ x, y, vx: Math.cos(a) * speed,
         vy: Math.sin(a) * speed, age: 0, life: random(2400, 3400),
         color: Math.random() < 0.08 ? "#d4391f" : colors[i % colors.length] });
@@ -41,9 +41,9 @@ export function startFireworks(canvas) {
     ctx.lineCap = "round";
     for (let i = 0; i < 36; i++) {
       const a = i / 36 * Math.PI * 2 + random(-0.08, 0.08);
-      const r = random(20, Math.min(width, height) * 0.18);
+      const r = random(20, Math.min(width, height) * 0.23);
       ctx.strokeStyle = colors[i % colors.length];
-      ctx.globalAlpha = random(0.1, 0.24);
+      ctx.globalAlpha = random(0.16, 0.34);
       ctx.lineWidth = random(0.6, 1.4);
       ctx.shadowColor = ctx.strokeStyle;
       ctx.shadowBlur = 5;
@@ -66,11 +66,11 @@ export function startFireworks(canvas) {
       p.x += p.vx * dt; p.y += p.vy * dt;
       p.vy += 13 * dt;
       // Air drag: sparks burst out fast, then slow and drift
-      const drag = 1 - 0.9 * dt;
+      const drag = 1 - 0.7 * dt;
       p.vx *= drag; p.vy *= drag;
-      const alpha = (1 - p.age / p.life) * 0.7;
+      const alpha = (1 - (p.age / p.life) ** 2) * 0.85;
       ctx.strokeStyle = p.color; ctx.globalAlpha = alpha;
-      ctx.lineWidth = 1.15; ctx.shadowColor = p.color; ctx.shadowBlur = 6;
+      ctx.lineWidth = 1.45; ctx.shadowColor = p.color; ctx.shadowBlur = 9;
       // Each spark is a short streak behind its direction of travel
       ctx.beginPath(); ctx.moveTo(p.x - p.vx * TRAIL, p.y - p.vy * TRAIL); ctx.lineTo(p.x, p.y); ctx.stroke();
       return true;

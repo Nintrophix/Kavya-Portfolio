@@ -16,15 +16,22 @@ import { about, photos, ui } from '../data/site';
       )}
 
       {photos.about && (
-      <figure class="about__photo">
-          <div class="about__frame" data-reveal="unveil">
+        <figure class="bloom" data-bloom>
+          <div class="bloom__sway">
             <Image
               src={photos.about.src}
               alt={photos.about.alt}
-              widths={[320, 480, 736]}
-              sizes="(max-width: 700px) 70vw, 26vw"
-              class="photo"
-              data-drift="0.1"
+              widths={[480, 736]}
+              sizes="(max-width: 1000px) 100vw, 56vw"
+              class="bloom__img"
+            />
+            {/* The same photo, brighter, seen only where the lantern light falls */}
+            <Image
+              src={photos.about.src}
+              alt=""
+              widths={[480, 736]}
+              sizes="(max-width: 1000px) 100vw, 56vw"
+              class="bloom__img bloom__img--lit"
             />
           </div>
         </figure>
@@ -57,6 +64,12 @@ import { about, photos, ui } from '../data/site';
 </section>
 
 <style>
+  .about {
+    position: relative;
+    isolation: isolate;
+    overflow: clip;
+  }
+
   .about__grid {
     display: grid;
     grid-template-columns: repeat(12, minmax(0, 1fr));
@@ -65,39 +78,76 @@ import { about, photos, ui } from '../data/site';
   }
 
   .about__statement {
-    grid-column: 1 / span 8;
+    grid-column: 1 / span 9;
     font-size: var(--t-2xl);
     line-height: 1.05;
     letter-spacing: -0.01em;
     text-indent: 2.5em;
   }
 
-  .about__photo {
-    grid-column: 10 / span 3;
-    grid-row: 1 / span 2;
-    align-self: start;
-    margin-top: calc(var(--s-8) * -1.4);
+  /*
+    The flower grows out of the page: no frame, its edges dissolve into the
+    background. Scroll sets --open (0 bud, 1 full bloom); --lx/--ly place the light.
+  */
+  .bloom {
+    --open: 1;
+    --lx: 62%;
+    --ly: 40%;
+    grid-column: 6 / -1;
+    grid-row: 2 / span 2;
+    align-self: center;
+    z-index: -1;
+    margin: calc(var(--s-9) * -1) calc(var(--gutter) * -1) calc(var(--s-8) * -1) 0;
+    pointer-events: none;
+    opacity: calc(0.15 + var(--open) * 0.85);
+    transform: rotate(calc((1 - var(--open)) * -14deg)) scale(calc(0.72 + var(--open) * 0.28));
+    transform-origin: 45% 90%;
+    mask-image:
+      radial-gradient(circle at 48% 55%, #000 calc(var(--open) * 62%), transparent calc(8% + var(--open) * 88%)),
+      linear-gradient(90deg, transparent, #000 16%, #000 84%, transparent),
+      linear-gradient(transparent, #000 10%, #000 62%, transparent 98%);
+    mask-composite: intersect;
   }
 
-  .about__frame {
-    aspect-ratio: 4 / 5;
-    overflow: hidden;
+  .bloom__sway {
+    position: relative;
+    aspect-ratio: 1;
+    transform-origin: 45% 100%;
   }
 
-  .about__frame :global(img) {
+  .bloom :global(.bloom__img) {
+    position: absolute;
+    inset: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
-    transform: scale(1.04);
-    transition: transform 1.4s var(--ease-out);
+    filter: contrast(1.08) brightness(0.9); /* contrast sinks the photo's black into the page */
   }
 
-  .about__photo:hover :global(img) {
-    transform: scale(1);
+  .bloom :global(.bloom__img--lit) {
+    filter: contrast(1.08) brightness(1.85) saturate(1.1);
+    mask-image: radial-gradient(circle at var(--lx) var(--ly), #000, rgba(0, 0, 0, 0.55) 13%, transparent 32%);
+  }
+
+  /* A light breeze, turning from the stems */
+  @media (prefers-reduced-motion: no-preference) {
+    .bloom__sway {
+      animation: breeze 9s var(--ease-in-out) infinite alternate;
+    }
+  }
+
+  @keyframes breeze {
+    from {
+      transform: rotate(-1.1deg);
+    }
+    to {
+      transform: rotate(1.3deg) skewX(-0.8deg);
+    }
   }
 
   .about__body {
-    grid-column: 2 / span 4;
+    grid-column: 1 / span 5;
+    grid-row: 2;
     display: grid;
     align-content: start;
     gap: var(--s-4);
@@ -115,10 +165,10 @@ import { about, photos, ui } from '../data/site';
   }
 
   .about__lists {
-    grid-column: 7 / span 3;
-    grid-row: 2;
+    grid-column: 1 / span 5;
+    grid-row: 3;
     display: grid;
-    grid-template-columns: 1fr;
+    grid-template-columns: 1fr 1fr;
     gap: var(--s-6);
     align-content: start;
   }
@@ -147,26 +197,21 @@ import { about, photos, ui } from '../data/site';
     color: var(--lamp);
   }
 
+  /* Narrow screens: the flower gets its own space between the quote and the text */
   @media (max-width: 1000px) {
-    .about__statement {
-      grid-column: 1 / span 12;
-    }
-
-    .about__photo {
-      grid-column: 8 / span 5;
-      grid-row: 2;
-      margin-top: 0;
-    }
-
-    .about__body {
-      grid-column: 1 / span 7;
-      grid-row: 2;
-    }
-
+    .about__statement,
+    .about__body,
     .about__lists {
       grid-column: 1 / -1;
       grid-row: auto;
-      grid-template-columns: 1fr 1fr;
+    }
+
+    .bloom {
+      grid-column: 1 / -1;
+      grid-row: auto;
+      justify-self: center;
+      width: min(100% + var(--gutter) * 2, 40rem);
+      margin: calc(var(--s-8) * -1.2) calc(var(--gutter) * -1) calc(var(--s-8) * -1.6);
     }
   }
 
@@ -174,17 +219,9 @@ import { about, photos, ui } from '../data/site';
     .about__statement {
       text-indent: 0;
     }
+  }
 
-    .about__photo {
-      grid-column: 3 / -1;
-      grid-row: auto;
-    }
-
-    .about__body {
-      grid-column: 1 / -1;
-      grid-row: auto;
-    }
-
+  @media (max-width: 440px) {
     .about__lists {
       grid-template-columns: 1fr;
     }
