@@ -46,13 +46,19 @@ export interface Role {
   contributions: string[];
 }
 
+/** One contribution: a short phrase, with the full text shown when it is opened. */
+export interface Point {
+  title: string;
+  detail?: string;
+}
+
 export interface Project {
   title: string;
   /** Optional: a year or a status such as "In progress". */
   year?: string;
   kind: string;
   summary: string;
-  contributions: string[];
+  contributions: Point[];
   tools: string[];
   links: Link[];
   /** Leave undefined to show the framed placeholder until a real image exists. */
@@ -204,7 +210,6 @@ export const photos = {
   hero: photo(siteFile.heroImage),
   about: photo(aboutFile.image),
   achievements: photo(recognitionFile.image),
-  contact: photo(contactFile.image),
 };
 
 /* -------------------------------------------------------------- sections */
@@ -231,6 +236,13 @@ export const experience: Role[] = list(experienceFile.items as Role[])
   }));
 
 export const workCopy = copyOf(workFile);
+/** Plain text is accepted too and simply shows as a line that does not open. */
+const points = (v: unknown): Point[] =>
+  list(v as (Point | string)[])
+    .map((c) =>
+      typeof c === 'string' ? { title: text(c) } : { title: text(c?.title) || text(c?.detail), detail: text(c?.title) ? text(c?.detail) || undefined : undefined },
+    )
+    .filter((c) => c.title);
 type RawProject = Omit<Project, 'image'> & { image?: RawImage };
 export const projects: Project[] = list(workFile.items as RawProject[])
   .filter((p) => text(p?.title))
@@ -239,7 +251,7 @@ export const projects: Project[] = list(workFile.items as RawProject[])
     year: text(p.year) || undefined,
     kind: text(p.kind),
     summary: text(p.summary),
-    contributions: strings(p.contributions),
+    contributions: points(p.contributions),
     tools: strings(p.tools),
     links: links(p.links),
     image: photo(p.image),

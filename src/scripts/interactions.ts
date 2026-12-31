@@ -446,7 +446,7 @@ function initCursor() {
       return;
     }
     cursor.classList.remove('is-hidden');
-    // Quiet controls (the sound toggle) keep the plain dot instead of the hover disc
+    // Quiet controls (sound toggle, project list, contributions) keep the plain dot instead of the hover disc
     if (el.closest('[data-cursor-quiet]')) {
       reset();
     } else if (link) {
@@ -561,46 +561,72 @@ function initCopy() {
   });
 }
 
-/* --------------------------------------------- project hover preview */
+/* ------------------------------------------------- flower in About */
 
-function initTrackPreview() {
-  const preview = document.querySelector<HTMLElement>('[data-track-preview]');
-  if (!preview || !finePointer) return;
-  const img = preview.querySelector('img')!;
-  const phCode = preview.querySelector<HTMLElement>('[data-ph-code]');
-  let x = 0;
-  let y = 0;
-  let cx = 0;
-  let cy = 0;
+/**
+ * The flower opens as it scrolls into view, and a lantern light moves over it:
+ * toward the pointer when there is one, wandering slowly by itself otherwise.
+ */
+function initBloom() {
+  const bloom = document.querySelector<HTMLElement>('[data-bloom]');
+  const section = bloom?.closest<HTMLElement>('section');
+  if (!bloom || !section || reduceMotion) return;
+  const sway = bloom.firstElementChild as HTMLElement;
+
+  // Offsets ignore transforms, so the opening does not feed back into its own measurement
+  let top = 0;
+  let height = 1;
+  const measure = () => {
+    height = bloom.offsetHeight;
+    top = section.getBoundingClientRect().top + window.scrollY + bloom.offsetTop;
+  };
+  const open = () => {
+    const vh = window.innerHeight;
+    const seen = (window.scrollY + vh - top) / (Math.min(height, vh) * 0.95);
+    const t = clamp((seen - 0.1) / 0.9);
+    bloom.style.setProperty('--open', (1 - (1 - t) ** 2).toFixed(3));
+  };
+  measure();
+  open();
+  resizeTasks.push(measure);
+  scrollTasks.push(open);
+  new ResizeObserver(() => {
+    measure();
+    requestScroll();
+  }).observe(document.body);
+
+  const light = { x: 62, y: 40 };
+  let pointer: { x: number; y: number } | null = null;
   let raf = 0;
-
-  const loop = () => {
-    const k = reduceMotion ? 1 : 0.18;
-    cx += (x - cx) * k;
-    cy += (y - cy) * k;
-    preview.style.transform = `translate3d(${cx + 24}px, ${cy - preview.offsetHeight / 2}px, 0)`;
-    raf = Math.abs(x - cx) + Math.abs(y - cy) > 0.5 ? requestAnimationFrame(loop) : 0;
+  const tick = (now: number) => {
+    let to = { x: 48 + Math.sin(now / 3400) * 20, y: 50 + Math.cos(now / 2600) * 13 };
+    if (pointer) {
+      const r = sway.getBoundingClientRect();
+      to = { x: ((pointer.x - r.left) / r.width) * 100, y: ((pointer.y - r.top) / r.height) * 100 };
+    }
+    const k = pointer ? 0.12 : 0.03;
+    light.x = lerp(light.x, to.x, k);
+    light.y = lerp(light.y, to.y, k);
+    bloom.style.setProperty('--lx', `${light.x.toFixed(2)}%`);
+    bloom.style.setProperty('--ly', `${light.y.toFixed(2)}%`);
+    raf = requestAnimationFrame(tick);
   };
 
-  document.querySelectorAll<HTMLAnchorElement>('[data-track]').forEach((link) => {
-    link.addEventListener('pointerenter', (e) => {
-      const src = link.dataset.preview;
-      img.hidden = !src;
-      if (src) img.src = src;
-      preview.classList.toggle('has-image', Boolean(src));
-      if (phCode) phCode.textContent = link.dataset.code ?? '';
-      x = cx = e.clientX;
-      y = cy = e.clientY;
-      preview.classList.add('is-visible');
-      if (!raf) raf = requestAnimationFrame(loop);
+  if (finePointer) {
+    section.addEventListener('pointermove', (e) => {
+      // Over the text column the light goes back to wandering
+      const r = sway.getBoundingClientRect();
+      const near = e.clientX > r.left && e.clientY > r.top && e.clientY < r.bottom;
+      pointer = near ? { x: e.clientX, y: e.clientY } : null;
     });
-    link.addEventListener('pointermove', (e) => {
-      x = e.clientX;
-      y = e.clientY;
-      if (!raf) raf = requestAnimationFrame(loop);
-    });
-    link.addEventListener('pointerleave', () => preview.classList.remove('is-visible'));
-  });
+    section.addEventListener('pointerleave', () => (pointer = null));
+  }
+
+  // Only runs while the flower is on screen
+  new IntersectionObserver(([entry]) => {
+    cancelAnimationFrame(raf);
+    raf = entry.isIntersecting ? requestAnimationFrame(tick) : 0;
+  }).observe(bloom);
 }
 
 initReveals();
@@ -610,4 +636,4 @@ initRail();
 initCursor();
 initLens();
 initCopy();
-initTrackPreview();
+initBloom();

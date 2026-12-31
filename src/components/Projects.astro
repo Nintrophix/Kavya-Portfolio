@@ -1,5 +1,4 @@
 ---
-import { getImage } from 'astro:assets';
 import SectionHead from './SectionHead.astro';
 import FilmFrame from './FilmFrame.astro';
 import Button from './Button.astro';
@@ -13,12 +12,7 @@ const slugify = (s: string) =>
     .replace(/[^a-z0-9]+/g, '-')
     .replace(/(^-|-$)/g, '');
 
-const items = await Promise.all(
-  projects.map(async (p, i) => {
-    const preview = p.image ? (await getImage({ src: p.image.src, width: 480 })).src : undefined;
-    return { ...p, id: `project-${slugify(p.title)}-${i + 1}`, preview };
-  }),
-);
+const items = projects.map((p, i) => ({ ...p, id: `project-${slugify(p.title)}-${i + 1}` }));
 const isExternal = (href: string) => /^https?:\/\//.test(href);
 ---
 
@@ -26,12 +20,12 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   <div class="wrap">
     <SectionHead id="work" copy={workCopy} />
 
-    <nav class="tracks" aria-label="Project index">
+    <nav class="tracks" aria-label="Project index" data-cursor-quiet>
       <ol>
         {
           items.map((p, i) => (
             <li data-reveal style={`--d:${i}`}>
-              <a class="track" href={`#${p.id}`} data-track data-preview={p.preview} data-code={p.title} data-cursor-text="View">
+              <a class="track" href={`#${p.id}`}>
                 <span class="track__code"><Phase i={i} n={items.length} /></span>
                 <span class="track__title serif">{p.title}</span>
                 <span class="track__leader" aria-hidden="true" />
@@ -42,27 +36,18 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
           ))
         }
       </ol>
-      <div class="track-preview" aria-hidden="true" data-track-preview>
-        <span class="track-preview__edge"></span>
-        <span class="track-preview__window">
-          <img alt="" hidden />
-          <span class="track-preview__ph mono"><span data-ph-code></span><span>Project image</span></span>
-        </span>
-        <span class="track-preview__edge"></span>
-      </div>
     </nav>
 
     <div class="spreads">
       {
         items.map((p, i) => (
-          <article class:list={['spread', { 'spread--feature': i === 0, 'spread--flip': i > 0 && i % 2 === 0 }]} id={p.id} aria-labelledby={`${p.id}-title`}>
+          <article class:list={['spread', { 'spread--flip': i % 2 === 1 }]} id={p.id} aria-labelledby={`${p.id}-title`}>
             <div class="spread__media" data-reveal="unveil">
               <FilmFrame
                 label={p.kind}
                 lit={phaseFor(i, items.length)}
                 image={p.image}
-                ratio={i === 0 ? [21, 9] : [16, 10]}
-                sizes={i === 0 ? '96vw' : '(max-width: 1100px) 84vw, 56vw'}
+                sizes="(max-width: 1100px) 84vw, 56vw"
               />
             </div>
 
@@ -82,14 +67,28 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
               </p>
 
               <div class="spread__cols" data-reveal style="--d:2">
-                <div>
-                  <h4 class="label">{ui.contributionsHeading}</h4>
-                  <ul class="spread__points">
-                    {p.contributions.map((c) => (
-                      <li>{c}</li>
-                    ))}
-                  </ul>
-                </div>
+                {p.contributions.length > 0 && (
+                  <div>
+                    <h4 class="label">{ui.contributionsHeading}</h4>
+                    <ul class="points">
+                      {p.contributions.map((c) => (
+                        <li>
+                          {c.detail ? (
+                            <details class="point">
+                              <summary class="point__head" data-cursor-quiet>
+                                <span class="point__title">{c.title}</span>
+                                <span class="point__icon" aria-hidden="true" />
+                              </summary>
+                              <p class="point__detail">{c.detail}</p>
+                            </details>
+                          ) : (
+                            <p class="point__head">{c.title}</p>
+                          )}
+                        </li>
+                      ))}
+                    </ul>
+                  </div>
+                )}
                 <div>
                   <h4 class="label">{ui.toolsHeading}</h4>
                   <ul class="spread__tools mono">
@@ -155,13 +154,13 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     border-radius: 50%;
     background: var(--signal);
     transform: scale(0);
-    transition: transform var(--dur-2) var(--ease-out);
+    transition: transform var(--dur-1) var(--ease-out);
   }
 
   .track__title {
     font-size: var(--t-xl);
     line-height: 1.1;
-    transition: transform var(--dur-2) var(--ease-out);
+    transition: transform var(--dur-1) var(--ease-out);
   }
 
   .track__leader {
@@ -189,81 +188,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
   .track:hover .track__title,
   .track:focus-visible .track__title {
-    font-style: italic;
     transform: translateX(0.4rem);
-  }
-
-  /* Floating preview shown beside the cursor on the tracklist */
-  .track-preview {
-    position: fixed;
-    left: 0;
-    top: 0;
-    z-index: 40;
-    width: 16rem;
-    padding-inline: 0.4rem;
-    background: #060504;
-    pointer-events: none;
-    opacity: 0;
-    transform-origin: left center;
-    transition: opacity var(--dur-2) var(--ease-out);
-    box-shadow: 0 24px 60px -20px rgba(0, 0, 0, 0.9);
-  }
-
-  .track-preview.is-visible {
-    opacity: 1;
-  }
-
-  .track-preview__edge {
-    display: block;
-    height: 0.9rem;
-    background: repeating-linear-gradient(90deg, rgba(236, 227, 211, 0.16) 0 0.45rem, transparent 0.45rem 0.9rem)
-      0 50% / 100% 35% no-repeat;
-  }
-
-  .track-preview__window {
-    position: relative;
-    display: block;
-    aspect-ratio: 16 / 10;
-    overflow: hidden;
-    background:
-      radial-gradient(ellipse at 30% 20%, rgba(217, 171, 95, 0.1), transparent 60%),
-      var(--ink-3);
-  }
-
-  .track-preview img {
-    position: absolute;
-    inset: 0;
-    width: 100%;
-    height: 100%;
-    object-fit: cover;
-  }
-
-  .track-preview__ph {
-    position: absolute;
-    inset: 0;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 0.35rem;
-    color: var(--bone-3);
-    text-transform: uppercase;
-    letter-spacing: 0.12em;
-  }
-
-  .track-preview__ph [data-ph-code] {
-    font-family: var(--f-display);
-    font-size: 1.6rem;
-    line-height: 1.05;
-    text-align: center;
-    text-transform: none;
-    padding-inline: 1rem;
-    letter-spacing: 0;
-    color: var(--bone-2);
-  }
-
-  .track-preview.has-image .track-preview__ph {
-    display: none;
   }
 
   /* ---------------------------------------------------------- spreads */
@@ -277,7 +202,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     grid-template-columns: repeat(12, minmax(0, 1fr));
     column-gap: var(--s-5);
     row-gap: var(--s-6);
-    align-items: center;
+    /* Top-aligned, so opening the contributions never moves the title */
+    align-items: start;
     scroll-margin-top: calc(var(--header-h) + var(--s-6));
   }
 
@@ -290,6 +216,7 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   .spread__text {
     grid-column: 9 / span 4;
     grid-row: 1;
+    padding-top: var(--s-6);
   }
 
   /* Flipped spread: text on the left, frame on the right */
@@ -299,51 +226,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
   .spread--flip .spread__text {
     grid-column: 1 / span 4;
-  }
-
-  /* Featured spread: full-width frame, text laid out beneath it */
-  .spread--feature .spread__media {
-    grid-column: 1 / -1;
-  }
-
-  .spread--feature .spread__text {
-    grid-column: 1 / -1;
-    grid-row: 2;
-    display: grid;
-    grid-template-columns: repeat(12, minmax(0, 1fr));
-    column-gap: var(--s-5);
-    row-gap: var(--s-5);
-    align-items: start;
-  }
-
-  .spread--feature .spread__head {
-    grid-column: 1 / span 6;
-    grid-row: 1 / span 2;
-  }
-
-  .spread--feature .spread__title {
-    font-size: var(--t-3xl);
-    line-height: 0.9;
-  }
-
-  .spread--feature .spread__summary {
-    grid-column: 8 / span 5;
-    grid-row: 1;
-    margin-top: 0;
-    font-size: var(--t-lg);
-    line-height: 1.4;
-  }
-
-  .spread--feature .spread__cols {
-    grid-column: 8 / span 5;
-    grid-row: 2;
-    margin-top: 0;
-  }
-
-  .spread--feature .spread__links {
-    grid-column: 1 / span 6;
-    grid-row: 3;
-    margin-top: 0;
   }
 
   .spread__meta {
@@ -373,33 +255,190 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
   .spread__cols {
     margin-top: var(--s-6);
     display: grid;
-    grid-template-columns: 1.6fr 1fr;
-    gap: var(--s-5);
+    gap: var(--s-6);
   }
 
   .spread__cols h4 {
     color: var(--bone-3);
     padding-bottom: var(--s-2);
-    margin-bottom: var(--s-3);
     border-bottom: 1px solid var(--line);
   }
 
-  .spread__points {
-    display: grid;
-    gap: var(--s-2);
+  /* Contributions: a phrase per line, opening on click to its full text */
+  .points > li {
+    border-bottom: 1px solid var(--line);
+  }
+
+  .point {
+    interpolate-size: allow-keywords;
+  }
+
+  .point__head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: var(--s-4);
+    min-height: 2.9rem;
+    padding-block: var(--s-2);
+    font-size: var(--t-base);
+    line-height: 1.3;
+    color: var(--bone-2);
+    list-style: none;
+    -webkit-tap-highlight-color: transparent;
+    transition: color var(--dur-1) var(--ease-out);
+  }
+
+  summary.point__head {
+    cursor: pointer;
+  }
+
+  .point__head::-webkit-details-marker {
+    display: none;
+  }
+
+  .point__title {
+    transition: transform 0.25s var(--ease-out);
+  }
+
+  /* Plus that folds into a minus */
+  .point__icon {
+    position: relative;
+    flex: none;
+    width: 0.7rem;
+    height: 0.7rem;
+    margin-right: 0.15rem;
+    color: var(--bone-3);
+    transition:
+      color var(--dur-1) var(--ease-out),
+      scale var(--dur-1) var(--ease-out);
+  }
+
+  .point__icon::before,
+  .point__icon::after {
+    content: '';
+    position: absolute;
+    top: 50%;
+    left: 0;
+    width: 100%;
+    height: 1px;
+    background: currentColor;
+    transition: rotate 0.3s var(--ease-out);
+  }
+
+  .point__icon::after {
+    rotate: 90deg;
+  }
+
+  .point[open] .point__icon::before {
+    rotate: 180deg;
+  }
+
+  .point[open] .point__icon::after {
+    rotate: 180deg;
+  }
+
+  .point[open] .point__head {
+    color: var(--bone);
+  }
+
+  .point[open] .point__icon {
+    color: var(--lamp);
+  }
+
+  @media (hover: hover) {
+    .point__head:hover {
+      color: var(--bone);
+    }
+
+    summary.point__head:hover .point__title {
+      transform: translateX(0.3rem);
+    }
+
+    .point__head:hover .point__icon {
+      color: var(--lamp);
+    }
+  }
+
+  .point__head:active .point__icon {
+    scale: 0.75;
+  }
+
+  .point__head:focus-visible {
+    outline: none;
+    color: var(--bone);
+  }
+
+  .point__head:focus-visible .point__title {
+    outline: 2px solid var(--lamp);
+    outline-offset: 5px;
+    border-radius: 2px;
+  }
+
+  .point__detail {
+    padding: 0 var(--s-6) var(--s-4) 0;
     font-size: var(--t-sm);
+    line-height: 1.6;
     color: var(--bone-2);
   }
 
-  .spread__points li::before {
-    content: '+ ';
-    color: var(--lamp);
-    font-family: var(--f-mono);
+  /* The row opens first and the text settles in just behind it; closing is
+     quicker. Browsers without support simply switch. */
+  .point::details-content {
+    height: 0;
+    overflow: clip;
+    transition:
+      height 0.18s ease-in,
+      content-visibility 0.18s allow-discrete;
+  }
+
+  .point[open]::details-content {
+    height: auto;
+    transition:
+      height 0.32s var(--ease-out),
+      content-visibility 0.32s allow-discrete;
+  }
+
+  .point__detail {
+    opacity: 0;
+    transform: translateY(-6px);
+    transition:
+      opacity 0.12s ease-in,
+      transform 0.18s ease-in;
+  }
+
+  .point[open] .point__detail {
+    opacity: 1;
+    transform: none;
+    transition:
+      opacity 0.3s var(--ease-out) 0.06s,
+      transform 0.36s var(--ease-out) 0.04s;
+  }
+
+  @starting-style {
+    .point[open] .point__detail {
+      opacity: 0;
+      transform: translateY(-6px);
+    }
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    .point::details-content,
+    .point[open]::details-content,
+    .point .point__detail,
+    .point[open] .point__detail,
+    .point__title,
+    .point__icon,
+    .point__icon::before,
+    .point__icon::after {
+      transition: none;
+    }
   }
 
   .spread__tools {
-    display: grid;
-    gap: 0.35rem;
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.35rem 1.1rem;
+    padding-top: var(--s-3);
     color: var(--bone-2);
   }
 
@@ -409,10 +448,6 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
 
   /* --- tablet: frames step left and right, text below */
   @media (max-width: 1100px) {
-    .spread {
-      align-items: start;
-    }
-
     .spread__media {
       grid-column: 1 / span 10;
     }
@@ -425,33 +460,19 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
     .spread--flip .spread__text {
       grid-column: 1 / -1;
       grid-row: 2;
+      padding-top: 0;
       display: grid;
       grid-template-columns: repeat(12, minmax(0, 1fr));
       column-gap: var(--s-5);
     }
 
-    .spread__text > *,
-    .spread--feature .spread__text > * {
+    .spread__text > * {
       grid-column: 1 / span 7;
       grid-row: auto;
     }
 
-    .spread__text > .spread__cols,
-    .spread--feature .spread__text > .spread__cols {
+    .spread__text > .spread__cols {
       grid-column: 1 / -1;
-    }
-
-    .spread--feature .spread__summary {
-      margin-top: var(--s-5);
-    }
-
-    .spread--feature .spread__cols,
-    .spread--feature .spread__links {
-      margin-top: var(--s-6);
-    }
-
-    .spread--feature .spread__text {
-      row-gap: 0;
     }
   }
 
@@ -471,19 +492,8 @@ const isExternal = (href: string) => /^https?:\/\//.test(href);
       grid-column: 1 / -1;
     }
 
-    .spread__text > *,
-    .spread--feature .spread__text > * {
+    .spread__text > * {
       grid-column: 1 / -1;
-    }
-
-    .spread__cols {
-      grid-template-columns: 1fr;
-    }
-  }
-
-  @media (hover: none) {
-    .track-preview {
-      display: none;
     }
   }
 </style>

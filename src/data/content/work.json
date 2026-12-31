@@ -9,72 +9,209 @@
   "items": [
     {
       "title": "HeatScout",
+      "image": {
+        "src": "/src/assets/photos/heatscout.jpg",
+        "alt": "Illustration: yellow ocean floats standing on a dark sea built from thousands of small pins, with one swell glowing orange and red with heat"
+      },
       "year": "In progress",
       "kind": "Agentic AI",
       "summary": "An agentic AI analyst for early detection of marine heatwaves from ARGO float data.",
       "contributions": [
-        "Combines large language models with retrieval over ocean observations stored in PostgreSQL.",
-        "Aims to flag heatwave conditions earlier than manual review of float data."
+        {
+          "title": "Ocean data from ARGO floats",
+          "detail": "Uses ARGO float measurements as its source of ocean data."
+        },
+        {
+          "title": "Searchable store in PostgreSQL",
+          "detail": "Keeps the observations in PostgreSQL so they can be searched and retrieved."
+        },
+        {
+          "title": "Answers grounded in real data",
+          "detail": "Combines large language models with retrieval (RAG), so answers draw on the stored observations."
+        },
+        {
+          "title": "Earlier warnings",
+          "detail": "Aims to flag heatwave conditions earlier than manual review of float data."
+        }
       ],
       "tools": ["Python", "LLMs", "RAG", "PostgreSQL"],
       "links": []
     },
     {
       "title": "Credit Risk Scoring",
+      "image": {
+        "src": "/src/assets/photos/credit-risk.jpg",
+        "alt": "Illustration: a line of bank cards standing like dominoes, with a red card at the front starting to topple the others"
+      },
       "year": "",
       "kind": "Machine learning",
       "summary": "A stacked ensemble for credit risk on Home Credit data (about 307K applicants), extended with reject inference and counterfactual recommendations. Team project.",
       "contributions": [
-        "Stacked LightGBM, XGBoost and logistic regression base learners under a logistic regression meta-learner, with 5-fold out-of-fold cross-validation.",
-        "Reached an AUC of 0.7579 against 0.7562 for the best single model, with Lending Club as a benchmark.",
-        "Added reject inference, SHAP adverse-action reasons and DiCE counterfactual recommendations.",
-        "Built a Markov chain and Monte Carlo simulator for credit trajectories."
+        {
+          "title": "Three models, one decision",
+          "detail": "LightGBM, XGBoost and logistic regression are stacked under a logistic regression meta-learner, trained with 5-fold out-of-fold cross-validation."
+        },
+        {
+          "title": "0.7579 AUC",
+          "detail": "Compares with 0.7562 for the best single model, with Lending Club as a benchmark."
+        },
+        {
+          "title": "Tested for real gains",
+          "detail": "DeLong's test shows the stack clearly beats LightGBM and logistic regression. Its lead over XGBoost is too small to be certain."
+        },
+        {
+          "title": "Learning from rejected applicants",
+          "detail": "Reject inference improved the boosted-tree models by about 0.006 AUC on applicants who would have been turned down."
+        },
+        {
+          "title": "Rejections people can understand",
+          "detail": "SHAP values become plain reasons for each rejection, and DiCE suggests loan changes that would lead to approval."
+        },
+        {
+          "title": "Fairness checks",
+          "detail": "Measures approval gaps by gender and age, and reports them openly."
+        },
+        {
+          "title": "Simulated credit futures",
+          "detail": "A Markov chain and Monte Carlo simulator projects how credit trajectories could unfold."
+        }
       ],
       "tools": ["Python", "LightGBM", "XGBoost", "SHAP", "DiCE"],
       "links": []
     },
     {
       "title": "Exam Scheduler",
+      "image": {
+        "src": "/src/assets/photos/exam-scheduler.jpg",
+        "alt": "Illustration: rows of desks in a dark exam hall under a large clock, each paper a different colour from the ones beside it"
+      },
       "year": "",
       "kind": "Web app",
       "summary": "A web-based system that generates conflict-free exam timetables and seating plans for more than 1,000 students.",
       "contributions": [
-        "Uses a greedy algorithm to schedule exams without clashes.",
-        "Builds seating plans of 50 students per hall, removing manual scheduling errors."
+        {
+          "title": "No clashing exams",
+          "detail": "Maps which students share exams, then uses a greedy algorithm to give each exam the first day without a clash."
+        },
+        {
+          "title": "Biggest exams first",
+          "detail": "Schedules the exams with the most students first, with at most one exam per stream each day."
+        },
+        {
+          "title": "Mixed-stream halls",
+          "detail": "Seats 50 students per hall, mixing 25 from each of two streams."
+        },
+        {
+          "title": "Instant student lookup",
+          "detail": "Students find their exam and hall by registration number."
+        },
+        {
+          "title": "Runs in the browser",
+          "detail": "A Flask API serves the timetable and seating plan to a web page."
+        }
       ],
       "tools": ["Python", "Flask", "JavaScript", "HTML"],
       "links": []
     },
     {
       "title": "Multi-Vendor E-Commerce",
+      "image": {
+        "src": "/src/assets/photos/multi-vendor.jpg",
+        "alt": "Illustration: four striped market stalls lit up at night, each selling different goods, with parcels waiting in front"
+      },
       "year": "",
       "kind": "Data platform",
       "summary": "A multi-vendor e-commerce platform with safe checkout and analytics for each vendor.",
       "contributions": [
-        "Atomic checkout transactions prevent concurrency issues when several buyers order at once.",
-        "Pandas dashboards give vendors stock levels and profit-margin analytics."
+        {
+          "title": "Separate, secure accounts",
+          "detail": "Customers and vendors each have their own accounts, with passwords hashed using bcrypt."
+        },
+        {
+          "title": "From search to checkout",
+          "detail": "Customers search products by name or category, fill a cart and check out."
+        },
+        {
+          "title": "All-or-nothing checkout",
+          "detail": "Checkout updates stock, records the sales and clears the cart as one transaction, and undoes everything if any step fails."
+        },
+        {
+          "title": "Tools for vendors",
+          "detail": "Vendors list products and update stock from their own dashboard."
+        },
+        {
+          "title": "Sales at a glance",
+          "detail": "Pandas dashboards show each vendor their recent sales and profit trend."
+        }
       ],
-      "tools": ["Python", "SQL", "Pandas", "Streamlit"],
+      "tools": ["Python", "MySQL", "Pandas", "Streamlit", "bcrypt"],
       "links": []
     },
     {
       "title": "AI Critical Health Predictor",
+      "image": {
+        "src": "/src/assets/photos/health-predictor.jpg",
+        "alt": "Illustration: a glowing heartbeat line that rises from calm white to urgent red above a stethoscope and capsules"
+      },
       "year": "",
       "kind": "Machine learning",
       "summary": "A model that predicts how critical a patient is from their symptoms, to help medical staff prioritise care.",
       "contributions": [
-        "Trained on synthetic patient data.",
-        "Results are presented in a Streamlit app for quick triage."
+        {
+          "title": "Three days of vitals, one rating",
+          "detail": "An LSTM neural network reads three days of heart rate and temperature, then rates the patient as critical or stable."
+        },
+        {
+          "title": "Reasons, not just a label",
+          "detail": "Shows what is behind a critical rating, such as a high fever, a fast heart rate or a sudden rise in temperature."
+        },
+        {
+          "title": "Trained without real patients",
+          "detail": "Uses synthetic patient data, so no real patient records were involved."
+        },
+        {
+          "title": "Built for quick triage",
+          "detail": "A Streamlit app to register patients, record their vitals and chart the trends."
+        },
+        {
+          "title": "Flask and MySQL behind it",
+          "detail": "Serves the model through a Flask API, with patient records kept in MySQL."
+        }
       ],
-      "tools": ["Python", "Streamlit"],
+      "tools": ["Python", "TensorFlow", "Streamlit", "Flask", "MySQL"],
       "links": []
     },
     {
       "title": "Path Finder",
+      "image": {
+        "src": "/src/assets/photos/path-finder.jpg",
+        "alt": "Illustration: a miniature amusement park at night with a glowing route picked out along the shortest path between two pins"
+      },
       "year": "",
       "kind": "Algorithms",
       "summary": "A route planner that finds the shortest path on a map, demonstrated on an amusement park.",
-      "contributions": ["Implements Dijkstra's algorithm over a weighted graph of the park."],
+      "contributions": [
+        {
+          "title": "Dijkstra's algorithm in Java",
+          "detail": "Finds the quickest walk with a priority queue over a weighted graph of the park."
+        },
+        {
+          "title": "82 places mapped",
+          "detail": "Covers VGP Universal Kingdom in Chennai, with walking times between locations."
+        },
+        {
+          "title": "Trips with several stops",
+          "detail": "Always heads to the nearest remaining stop next, then returns to the entrance."
+        },
+        {
+          "title": "Walks at your pace",
+          "detail": "Adjusts for slow, normal or fast walking, and totals the time and fares for the trip."
+        },
+        {
+          "title": "Map you can explore",
+          "detail": "A desktop interface with a park map visitors can zoom and drag."
+        }
+      ],
       "tools": ["Java"],
       "links": [{ "label": "Source", "href": "https://github.com/Nintrophix/Path-Finder" }]
     }

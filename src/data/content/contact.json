@@ -11,9 +11,5 @@
     { "label": "GitHub", "href": "https://github.com/kavya1609gh" }
   ],
   "resume": "",
-  "resumeLabel": "Download CV",
-  "image": {
-    "src": "/src/assets/photos/signal.jpg",
-    "alt": "A red traffic light with a heart-shaped lamp beside a glowing street lantern at night"
-  }
+  "resumeLabel": "Download CV"
 }
