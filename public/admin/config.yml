@@ -394,7 +394,7 @@
               "widget": "list",
               "required": false,
               "summary": "{{fields.title}}",
-              "hint": "The first project is shown large. Drag projects to reorder them.",
+              "hint": "Drag projects to reorder them.",
               "fields": [
                 {
                   "label": "Title",
@@ -421,14 +421,27 @@
                 },
                 {
                   "label": "Contributions",
+                  "label_singular": "point",
                   "name": "contributions",
                   "widget": "list",
                   "required": false,
-                  "field": {
-                    "label": "Point",
-                    "name": "value",
-                    "widget": "text"
-                  }
+                  "collapsed": true,
+                  "summary": "{{fields.title}}",
+                  "fields": [
+                    {
+                      "label": "Short phrase",
+                      "name": "title",
+                      "widget": "string",
+                      "hint": "Always visible. Two to five words work best."
+                    },
+                    {
+                      "label": "Full text",
+                      "name": "detail",
+                      "widget": "text",
+                      "required": false,
+                      "hint": "Shown when a visitor opens the point."
+                    }
+                  ]
                 },
                 {
                   "label": "Tools",
