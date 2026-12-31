@@ -22,9 +22,11 @@ interface Props {
   breadcrumbs?: Crumb[];
   /** Show the section scroll rail (pages with sections only). */
   rail?: boolean;
+  /** Hold the page back while the moon rises (landing page only). See moonrise.ts. */
+  moonrise?: boolean;
 }
 
-const { title, description = meta.description, path, noindex = false, schema = [], breadcrumbs, rail = false } = Astro.props;
+const { title, description = meta.description, path, noindex = false, schema = [], breadcrumbs, rail = false, moonrise = false } = Astro.props;
 
 const site = Astro.site ?? new URL('https://www.example.com');
 const canonical = new URL(path, site).href;
@@ -82,6 +84,16 @@ const jsonLd = graph.length
 
     <!-- Marks JS as available before first paint so reveal styles never hide content without JS -->
     <script is:inline>document.documentElement.classList.add('js');</script>
+    {/* Links straight to a section and reduced motion skip the loading; the timer is a safety net */}
+    {moonrise && (
+      <script is:inline>
+        (function (d) {
+          if (location.hash || matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+          d.classList.add('is-loading');
+          setTimeout(function () { d.classList.remove('is-loading'); }, 6000);
+        })(document.documentElement);
+      </script>
+    )}
   </head>
   <body>
     <a class="skip-link" href="#main">Skip to content</a>

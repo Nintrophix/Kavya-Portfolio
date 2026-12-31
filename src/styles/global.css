@@ -420,6 +420,28 @@ a {
   transform: none;
 }
 
+/* Landing page loading: everything but the moon waits, then comes in as usual */
+.site-header,
+.rail {
+  transition: opacity var(--dur-3) var(--ease-out);
+}
+
+.is-loading .site-header,
+.is-loading .rail {
+  opacity: 0;
+}
+
+.js.is-loading [data-reveal].is-in {
+  opacity: 0;
+  transform: translateY(24px);
+}
+
+.js.is-loading [data-reveal='mask'].is-in {
+  opacity: 1;
+  transform: none;
+  clip-path: inset(0 0 100% 0);
+}
+
 /* Line-by-line mask reveal for display type */
 .js [data-reveal='mask'] {
   opacity: 1;
