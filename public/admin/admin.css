@@ -37,19 +37,17 @@ html body { margin: 0; min-width: 0; background: var(--ink); color: var(--bone);
 
 /* ------------------------------------------------------------ 2. sign-in */
 
-.door { position: fixed; inset: 0; overflow: hidden; background: radial-gradient(ellipse 60% 70% at 78% 48%, rgba(217, 171, 95, 0.1), transparent 70%); pointer-events: none; }
-.door__lights { position: absolute; top: 0; left: 0; width: 100%; height: 190px; overflow: visible; }
-.door__lights path { fill: none; stroke: #3b2b1f; stroke-width: 1.5; }
-.door__lights .halo { fill: #ffb650; opacity: 0.13; }
-.door__lights .bulb { fill: #fff1d0; }
-.door__moon { position: absolute; top: 50%; right: clamp(-8rem, 4vw, 6rem); width: min(66vh, 46vw); aspect-ratio: 1; translate: 0 -46%; border-radius: 50%; overflow: hidden; background: var(--ink-2); box-shadow: 0 0 9rem rgba(217, 171, 95, 0.14); }
-.door__moon img { width: 100%; height: 100%; object-fit: cover; }
-.door__moon img:not([src]) { visibility: hidden; }
-.door__moon::after { content: ''; position: absolute; inset: 0; border-radius: 50%; box-shadow: inset -4rem -1.5rem 6rem rgba(14, 11, 9, 0.85); }
-.door__text { position: absolute; left: clamp(1.5rem, 7vw, 8rem); bottom: calc(50vh - 3.5rem); max-width: 34rem; }
-.door h1 { margin: 0.9rem 0 1.1rem; font-size: clamp(3.2rem, 7.4vw, 7rem); line-height: 0.88; letter-spacing: -0.02em; }
-.door h1 em { display: block; padding-left: 0.5em; color: var(--bone-2); }
-.door__text p:last-child { margin: 0; max-width: 30ch; font-size: 1.1rem; line-height: 1.5; color: var(--bone-2); }
+/* The title runs the full width; its light is drawn by exposure.js */
+:root {
+  --edge: clamp(1.25rem, 3.6vw, 4rem);
+  --title: min(calc((100vw - 2 * var(--edge)) / 3.04), 58vh);
+}
+.door { position: fixed; inset: 0; overflow: hidden; pointer-events: none; }
+.door__light { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
+.door__light.is-on { opacity: 1; }
+.door .door__title { position: absolute; left: var(--edge); bottom: calc(9rem + 4vh); width: max-content; margin: 0 0 0 -0.02em; padding: 0.1em 0.06em 0.24em 0; font-size: var(--title); line-height: 0.74; letter-spacing: -0.035em; color: var(--bone); background: linear-gradient(#fffaf0 20%, var(--bone) 58%, #dfd2ba 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; }
+.door__text { position: absolute; left: var(--edge); bottom: var(--edge); }
+.door .door__lede { margin: 0.8rem 0 0; max-width: 27ch; font-family: var(--serif); font-size: clamp(1.4rem, 1.1rem + 0.95vw, 2.1rem); line-height: 1.14; color: var(--bone); text-wrap: balance; }
 
 /* ---------------------------------------------------------- 3. dashboard */
 
@@ -58,12 +56,6 @@ html body { margin: 0; min-width: 0; background: var(--ink); color: var(--bone);
 .home h1 { margin: 0.6rem 0 0.9rem; font-size: clamp(2.8rem, 6vw, 5.4rem); line-height: 0.95; letter-spacing: -0.02em; }
 .home h1 em { color: var(--lamp); }
 .home__lede { margin: 0; max-width: 52ch; line-height: 1.55; color: var(--bone-2); }
-.tonight { display: flex; align-items: center; gap: 0.9rem; margin: 0; white-space: nowrap; }
-.tonight svg { width: 3.4rem; height: 3.4rem; filter: drop-shadow(0 0 12px rgba(217, 171, 95, 0.35)); }
-.tonight circle { fill: var(--ink-4); }
-.tonight path { fill: var(--lamp); }
-.tonight figcaption { display: grid; gap: 0.2rem; font-family: var(--serif); font-size: 1.25rem; font-style: italic; }
-.tonight .tag { font-family: var(--sans); font-style: normal; }
 
 .resume { display: inline-flex; align-items: center; gap: 0.9rem; margin-top: 1.8rem; padding: 0.75rem 1.2rem; border: 1px solid var(--line-2); border-radius: 999px; color: var(--bone); text-decoration: none; transition: border-color 0.15s, background-color 0.15s; }
 .resume strong { font-weight: 500; }
@@ -116,21 +108,20 @@ html body { margin: 0; min-width: 0; background: var(--ink); color: var(--bone);
   .cards .card { grid-column: 1 / -1; min-height: 9rem; }
   .cards .card--site, .cards .card--work { min-height: 15rem; }
   .home__head { flex-direction: column; align-items: start; gap: 1.4rem; }
-  .door__moon { top: 27%; right: -5rem; width: 19rem; opacity: 0.75; }
-  .door__text { bottom: calc(50vh - 9rem); }
+  /* Two lines on phones, so the title stays large */
+  :root { --title: min(calc((100vw - 2 * var(--edge)) / 1.6), 26vh); }
+  .door__title span { display: block; }
 }
 
 @media (prefers-reduced-motion: no-preference) {
   .card { animation: rise 0.5s var(--out) backwards; animation-delay: calc(var(--i) * 35ms); }
-  .door__text > *, body[data-view='door'] button[class*='LoginButton'] { animation: rise 0.7s var(--out) backwards; }
-  .door__text h1 { animation-delay: 0.08s; }
-  .door__text p:last-child { animation-delay: 0.16s; }
-  .door__lights .b1 { animation: glow 3.4s ease-in-out infinite; }
-  .door__lights .b2 { animation: glow 4.6s ease-in-out -2s infinite; }
+  .door__title { animation: develop 1.8s var(--out) backwards; }
+  .door__text, body[data-view='door'] button[class*='LoginButton'] { animation: rise 0.7s var(--out) 0.45s backwards; }
+  body[data-view='door'] button[class*='LoginButton'] { animation-delay: 0.55s; }
 }
 @media (prefers-reduced-motion: reduce) { .card__link, .card__art img, .resume i { transition: none !important; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
-@keyframes glow { 50% { opacity: 0.55; } }
+@keyframes develop { from { opacity: 0; } }
 
 /* ----------------------------------------------------- 4. Decap CMS theme */
 
@@ -141,12 +132,14 @@ body[data-view='home'] [class*='-AppMainContainer'] { display: none; }
 body[data-view='home'] { display: flex; flex-direction: column; }
 body[data-view='home'] #nc-root { order: -1; position: sticky; top: 0; z-index: 5; }
 
-body [class*='AuthenticationPage'] { align-items: flex-start; justify-content: flex-start; height: 100vh; box-sizing: border-box; padding: calc(50vh + 6.2rem) 1.5rem 0 clamp(1.5rem, 7vw, 8rem); background: transparent; }
+body [class*='AuthenticationPage'] { position: relative; z-index: 1; flex-flow: row-reverse wrap; align-items: center; align-content: flex-end; justify-content: flex-start; gap: 1rem 1.6rem; height: 100vh; height: 100dvh; box-sizing: border-box; padding: var(--edge); background: transparent; }
 body [class*='AuthenticationPage'] button[class*='LoginButton'] { position: relative; height: 3.25rem; margin: 0; padding: 0 1.7rem; border-radius: 999px; background: var(--lamp); color: var(--ink); font: 600 1rem var(--sans); box-shadow: 0 0 2.6rem rgba(217, 171, 95, 0.28); transition: background-color 0.15s, transform 0.2s var(--out); }
 body [class*='AuthenticationPage'] button[class*='LoginButton'] svg, body [class*='AuthenticationPage'] button[class*='LoginButton'] path { fill: currentColor; }
 body [class*='AuthenticationPage'] button[class*='LoginButton']:hover { background: #ecc27a; }
 body [class*='AuthenticationPage'] button[class*='LoginButton']:active { transform: scale(0.96); }
-body [class*='AuthenticationPage'] [class*='GoBackButton'] { position: static; margin: 1.2rem 0 0 0.3rem; color: var(--bone-2); }
+body [class*='AuthenticationPage'] [class*='GoBackButton'] { position: static; margin: 0; color: var(--bone-2); }
+body [class*='AuthenticationPage'] [class*='GoBackButton'] [class*='ButtonText'] { opacity: 1 !important; visibility: visible !important; transform: none !important; margin: 0 0 0 0.5rem; white-space: nowrap; }
+body [class*='AuthenticationPage'] [class*='GoBackButton']:hover * { color: var(--lamp); }
 body [class*='AuthenticationPage'] [class*='GoBackButton'] p, body [class*='AuthenticationPage'] [class*='ButtonText'] { color: var(--bone-2); }
 body [class*='AuthenticationPage'] p { color: var(--signal); }
 
@@ -284,9 +277,12 @@ body [class*='AppHeaderButton'] svg *[fill]:not([fill='none']), body [class*='Ap
 body .ReactModalPortal [role='dialog'], body .ReactModalPortal [aria-modal='true'], body .ReactModalPortal > div > div { background: var(--ink-2) !important; color: var(--bone); border-color: var(--line); }
 
 @media (max-width: 640px) {
-  .door__text { bottom: auto; top: calc(50vh - 3rem); }
-  body [class*='AuthenticationPage'] { padding-top: calc(50vh + 12.5rem); }
-  body [class*='AuthenticationPage'] [class*='GoBackButton'] { margin-top: 0.8rem; }
+  /* Stacked: title, copy, a full-width button, then the way back */
+  .door .door__title { bottom: 15.4rem; }
+  .door__text { bottom: 9rem; }
+  body [class*='AuthenticationPage'] { flex-direction: column; flex-wrap: nowrap; align-items: stretch; justify-content: flex-end; gap: 0.5rem; padding-bottom: 1.4rem; }
+  body [class*='AuthenticationPage'] button[class*='LoginButton'] { justify-content: center; }
+  body [class*='AuthenticationPage'] [class*='GoBackButton'] { align-self: center; }
 }
 
 /* Phones: the eye button swaps between form and preview instead of splitting */

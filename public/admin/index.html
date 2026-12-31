@@ -23,12 +23,11 @@
   <body data-view="loading">
     <!-- Sign-in backdrop. The sign-in button itself belongs to the editor. -->
     <div class="door" id="door" hidden>
-      <svg class="door__lights" aria-hidden="true"></svg>
-      <div class="door__moon" aria-hidden="true"><img id="door-moon" alt="" /></div>
+      <canvas class="door__light" id="door-light" aria-hidden="true"></canvas>
+      <h1 class="door__title" id="door-title" aria-label="Backstage"><span>Back</span><span>stage</span></h1>
       <div class="door__text">
         <p class="tag">Portfolio admin</p>
-        <h1>Welcome <em>backstage.</em></h1>
-        <p>Change the words, swap the pictures, add something new. No code needed.</p>
+        <p class="door__lede">Change the words, swap the pictures, add something new. No code needed.</p>
       </div>
     </div>
 
@@ -40,10 +39,6 @@
           <h1 id="home-hello">Hello.</h1>
           <p class="home__lede">Pick a section to edit. Press Publish when you are done, and the live site updates in about a minute.</p>
         </div>
-        <figure class="tonight">
-          <svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10" /><path id="tonight-moon" d="" /></svg>
-          <figcaption><span class="tag">Tonight</span><span id="tonight-name"></span></figcaption>
-        </figure>
       </header>
       <a class="resume" id="resume" hidden><span class="tag">Pick up where you left off</span><strong></strong><i aria-hidden="true">&rarr;</i></a>
       <nav aria-label="Sections"><ul class="cards" id="cards"></ul></nav>
@@ -58,6 +53,7 @@
       crossorigin="anonymous"
     ></script>
     <script src="/admin/preview.js"></script>
+    <script src="/admin/exposure.js"></script>
     <script src="/admin/admin.js"></script>
   </body>
 </html>

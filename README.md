@@ -73,7 +73,8 @@ its forms are defined in `scripts/admin-config.mjs`, which writes
 `public/admin/config.yml`.
 
 The admin's own look lives beside it: `admin.css` (sign-in, dashboard and
-editor theme), `admin.js` (dashboard and wording) and `preview.js` with
+editor theme), `admin.js` (dashboard and wording),
+`exposure.js` (the light behind the sign-in title) and `preview.js` with
 `preview.css` (the live preview next to the form). The dashboard's counts and
 pictures come from `src/pages/admin/overview.json.ts`, built from published
 content, so it never touches the sign-in token. `admin.css` relies on Decap's

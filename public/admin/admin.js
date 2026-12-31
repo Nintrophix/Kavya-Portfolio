@@ -34,42 +34,6 @@
     return null;
   };
 
-  /* ---------------------------------------------------------- the moon */
-
-  /** Days into the lunar cycle, counted from the new moon of 6 January 2000. */
-  const MONTH = 29.530588853;
-  const age = ((((Date.now() - Date.UTC(2000, 0, 6, 18, 14)) / 864e5) % MONTH) + MONTH) % MONTH;
-  const NAMES = ['New moon', 'Waxing crescent', 'First quarter', 'Waxing gibbous', 'Full moon', 'Waning gibbous', 'Last quarter', 'Waning crescent'];
-  const phaseName = NAMES[Math.floor((age / MONTH) * 8 + 0.5) % 8];
-  function phasePath() {
-    const t = age / MONTH;
-    const waxing = t < 0.5;
-    const k = Math.cos(t * 2 * Math.PI); // 1 new, 0 quarter, -1 full
-    const outer = waxing ? 1 : 0;
-    const inner = k > 0 ? 1 - outer : outer;
-    return `M12 2A10 10 0 0 ${outer} 12 22A${Math.max(0.01, Math.abs(k) * 10).toFixed(2)} 10 0 0 ${inner} 12 2Z`;
-  }
-
-  /* ----------------------------------------------------- sign-in lights */
-
-  function hangLights() {
-    const svg = document.querySelector('.door__lights');
-    const w = innerWidth;
-    svg.setAttribute('viewBox', `0 0 ${w} 190`);
-    let out = '';
-    [[-0.03, 34, 0.36, 8, 78], [0.36, 8, 0.7, 14, 92], [0.7, 14, 1.03, 30, 66]].forEach(([a, y0, b, y1, sag]) => {
-      const x0 = a * w, x1 = b * w, mx = (x0 + x1) / 2, my = (y0 + y1) / 2 + sag * 2;
-      out += `<path d="M${x0} ${y0}Q${mx} ${my} ${x1} ${y1}"/>`;
-      const n = Math.max(4, Math.round((x1 - x0) / 58));
-      for (let i = 0; i <= n; i++) {
-        const t = i / n, u = 1 - t;
-        const x = (u * u * x0 + 2 * u * t * mx + t * t * x1).toFixed(1), y = (u * u * y0 + 2 * u * t * my + t * t * y1 + 6).toFixed(1);
-        out += `<g class="b${i % 3}"><circle class="halo" cx="${x}" cy="${y}" r="17"/><circle class="bulb" cx="${x}" cy="${y}" r="3.6"/></g>`;
-      }
-    });
-    svg.innerHTML = out;
-  }
-
   /* ---------------------------------------------------------- dashboard */
 
   function ago(iso) {
@@ -141,11 +105,7 @@
     const name = overview?.firstName;
     $('home-hello').replaceChildren(name ? `${part}, ` : `${part}.`, ...(name ? [el('em', '', `${name}.`)] : []));
     $('home-date').textContent = new Date().toLocaleDateString('en-GB', { weekday: 'long', day: 'numeric', month: 'long' });
-    $('tonight-moon').setAttribute('d', phasePath());
-    $('tonight-name').textContent = phaseName;
     $('home-updated').textContent = overview?.updated ? `Live site last updated ${ago(overview.updated)}` : '';
-    const moon = images[by.site?.image];
-    if (moon) $('door-moon').src = moon;
   }
 
   function renderResume() {
@@ -160,6 +120,7 @@
 
   // Follows what the editor has on screen, not the address: if someone goes back
   // and then chooses to stay with unpublished changes, the two can differ.
+  let lit = false;
   function route() {
     const root = $('nc-root');
     const view = root?.querySelector('[class*="AuthenticationPage"]')
@@ -175,6 +136,15 @@
     document.body.dataset.view = view;
     $('door').hidden = view !== 'door';
     $('home').hidden = view !== 'home';
+    if (view === 'door' && !lit) {
+      lit = true;
+      document.fonts
+        .load('100px "Instrument Serif"', 'Backstage')
+        .then(() => startExposure($('door-light'), $('door-title')))
+        .catch(() => {
+          /* The title still stands without its light */
+        });
+    }
     if (view === 'home') {
       renderResume();
       scrollTo(0, 0);
@@ -205,8 +175,6 @@
   // Small screens start with the form alone; the preview can still be turned on
   if (innerWidth < 1000 && !store('cms.right-pane')) store('cms.right-pane', 'none');
 
-  hangLights();
-  addEventListener('resize', hangLights);
   renderHome();
   fetch('/admin/overview.json')
     .then((r) => (r.ok ? r.json() : Promise.reject(new Error(r.status))))
