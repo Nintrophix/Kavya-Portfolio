@@ -6,9 +6,13 @@
  * brushing it with the pointer sends a real wave along the folds. Reaching for
  * the sign-in button draws the curtain back a little.
  *
- * Without WebGL a plain CSS version of the curtain stays in place.
+ * This file runs twice: on the page, and in a worker that does the drawing.
+ * Unpacking the editor keeps the page busy for up to half a second, and the
+ * worker carries on smoothly through that. Browsers that cannot draw from a
+ * worker do it on the page; without WebGL a plain CSS curtain stays in place.
  */
-window.startCurtain = (() => {
+(() => {
+  const OPENING = 2; // seconds for the lights to come up
   const COLS = 120;
 
   // The mesh is a strip of columns; each one carries its own sideways swing
@@ -73,10 +77,10 @@ void main(){
   gl_FragColor=vec4(col,1.);
 }`;
 
-  return function startCurtain(canvas) {
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+  /** The curtain itself. Knows nothing about the page, so it can live in a worker. */
+  function hang(canvas, still, onPlayed) {
     const gl = canvas.getContext('webgl', { alpha: false, antialias: false, powerPreference: 'low-power' });
-    if (!gl) return;
+    if (!gl) return null;
     const prog = gl.createProgram();
     for (const [type, code] of [[gl.VERTEX_SHADER, VERT], [gl.FRAGMENT_SHADER, FRAG]]) {
       const s = gl.createShader(type);
@@ -86,7 +90,7 @@ void main(){
     }
     gl.bindAttribLocation(prog, 0, 'p');
     gl.linkProgram(prog);
-    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return;
+    if (!gl.getProgramParameter(prog, gl.LINK_STATUS)) return null;
     gl.useProgram(prog);
     const u = Object.fromEntries(['size', 'unit', 'edge', 'time', 'power', 'dpr'].map((k) => [k, gl.getUniformLocation(prog, k)]));
     const mesh = new Float32Array((COLS + 1) * 6);
@@ -101,14 +105,14 @@ void main(){
     const x = new Float32Array(COLS + 1); // sideways swing of each column, px
     const v = new Float32Array(COLS + 1);
     let clock = 0;
-    let open = 0; // 0 at rest, 1 drawn back
+    let open = still ? 0 : 1; // 0 at rest, 1 drawn back. The opening draws it closed.
     let speed = 0;
     let hover = 0;
+    let played = false;
 
-    function measure() {
-      const dpr = Math.min(devicePixelRatio || 1, 1.5);
-      w = canvas.clientWidth;
-      h = canvas.clientHeight;
+    function size(width, height, dpr) {
+      w = width;
+      h = height;
       canvas.width = Math.round(w * dpr);
       canvas.height = Math.round(h * dpr);
       gl.viewport(0, 0, canvas.width, canvas.height);
@@ -134,7 +138,7 @@ void main(){
       gl.uniform1f(u.edge, w - gap());
       gl.uniform1f(u.time, clock);
       // The lights come up over the two seconds of the opening
-      const up = still ? 1 : Math.min(1, clock / 2);
+      const up = still ? 1 : Math.min(1, clock / OPENING);
       gl.uniform1f(u.power, (0.12 + 0.88 * up * up * (3 - 2 * up)) * (0.92 + 0.4 * open + 0.015 * Math.sin(clock * 1.9)));
       gl.drawArrays(gl.TRIANGLE_STRIP, 0, (COLS + 1) * 2);
     }
@@ -151,11 +155,12 @@ void main(){
       for (let i = 0; i <= COLS; i++) x[i] = Math.max(-most, Math.min(most, x[i] + v[i] * dt));
     }
 
-    let raf = 0;
+    const next = self.requestAnimationFrame ? (f) => requestAnimationFrame(f) : (f) => setTimeout(() => f(performance.now()), 16);
+    let going = 0; // changes whenever the loop is stopped or restarted
     let last = 0;
-    let seen = true;
-    function tick(now) {
-      const dt = Math.min((now - last) / 1000, 0.05);
+    function tick(now, loop) {
+      if (loop !== going) return;
+      const dt = Math.min(Math.max(now - last, 0) / 1000, 0.05);
       last = now;
       clock += dt;
       // The rope: a slightly springy pull toward open or closed
@@ -165,50 +170,122 @@ void main(){
       const n = Math.max(1, Math.ceil(dt / 0.008));
       for (let k = 0; k < n; k++) step(dt / n);
       paint();
-      raf = requestAnimationFrame(tick);
-    }
-    const run = () => {
-      cancelAnimationFrame(raf);
-      if (still || !seen || document.hidden) return;
-      last = performance.now();
-      raf = requestAnimationFrame(tick);
-    };
-
-    measure();
-    paint();
-    canvas.classList.add('is-on');
-    new ResizeObserver(() => {
-      if (!canvas.clientWidth || (canvas.clientWidth === w && canvas.clientHeight === h)) return;
-      measure();
-      paint();
-    }).observe(canvas);
-    new IntersectionObserver(([entry]) => {
-      seen = entry.isIntersecting;
-      run();
-    }).observe(canvas);
-    document.addEventListener('visibilitychange', run);
-    canvas.addEventListener('webglcontextlost', () => {
-      seen = false;
-      run();
-      canvas.classList.remove('is-on');
-    });
-    if (still) return;
-
-    // The editor's sign-in layer covers this one, so listen on the page
-    let from = null;
-    addEventListener('pointermove', (e) => {
-      if (!seen) return;
-      if (from !== null) {
-        const push = Math.max(-60, Math.min(60, e.clientX - from));
-        const at = (e.clientX / w) * COLS;
-        const grip = 0.35 + 0.65 * (e.clientY / h);
-        for (let i = 0; i <= COLS; i++) v[i] += push * grip * 5 * Math.exp(-(((i - at) / 6) ** 2));
+      if (!played && clock >= OPENING) {
+        played = true;
+        onPlayed();
       }
-      from = e.clientX;
+      next((t) => tick(t, loop));
+    }
+
+    let from = null;
+    return {
+      size(width, height, dpr) {
+        size(width, height, dpr);
+        paint();
+      },
+      play(on) {
+        const loop = ++going;
+        if (still) {
+          if (!played) onPlayed();
+          played = true;
+        } else if (on) {
+          last = performance.now();
+          next((t) => tick(t, loop));
+        }
+      },
+      hover(on) {
+        hover = on ? 1 : 0;
+      },
+      leave() {
+        from = null;
+      },
+      brush(px, py) {
+        if (from !== null) {
+          const push = Math.max(-60, Math.min(60, px - from));
+          const at = (px / w) * COLS;
+          const grip = 0.35 + 0.65 * (py / h);
+          for (let i = 0; i <= COLS; i++) v[i] += push * grip * 5 * Math.exp(-(((i - at) / 6) ** 2));
+        }
+        from = px;
+      },
+    };
+  }
+
+  /* ------------------------------------------------------- in the worker */
+
+  if (typeof document === 'undefined') {
+    let curtain = null;
+    self.onmessage = ({ data: [call, ...args] }) => {
+      if (call !== 'hang') return curtain?.[call](...args);
+      curtain = hang(args[0], args[1], () => postMessage('played'));
+      if (!curtain) postMessage('failed');
+    };
+    return;
+  }
+
+  /* --------------------------------------------------------- on the page */
+
+  function canUseWorker(canvas) {
+    try {
+      // Some browsers have the canvas but not WebGL on it
+      return Boolean(self.Worker && canvas.transferControlToOffscreen && new OffscreenCanvas(1, 1).getContext('webgl'));
+    } catch {
+      return false;
+    }
+  }
+
+  /** Starts the curtain. The promise resolves once its opening has played to the end. */
+  window.startCurtain = (canvas) =>
+    new Promise((played) => {
+      const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
+      const door = canvas.parentElement;
+      const fail = () => {
+        door.classList.remove('has-curtain');
+        setTimeout(played, 400);
+      };
+      let send;
+      if (canUseWorker(canvas)) {
+        const worker = new Worker('/admin/curtain.js');
+        worker.onmessage = (e) => (e.data === 'played' ? played() : fail());
+        worker.onerror = fail;
+        const offscreen = canvas.transferControlToOffscreen();
+        worker.postMessage(['hang', offscreen, still], [offscreen]);
+        send = (...message) => worker.postMessage(message);
+      } else {
+        const curtain = hang(canvas, still, played);
+        if (!curtain) return fail();
+        send = (call, ...args) => curtain[call](...args);
+        canvas.addEventListener('webglcontextlost', fail);
+      }
+      door.classList.add('has-curtain');
+
+      let w = 0;
+      let h = 0;
+      const measure = () => {
+        if (!canvas.clientWidth || (canvas.clientWidth === w && canvas.clientHeight === h)) return;
+        w = canvas.clientWidth;
+        h = canvas.clientHeight;
+        send('size', w, h, Math.min(devicePixelRatio || 1, 1.5));
+      };
+      measure();
+      send('play', true);
+
+      let seen = true;
+      const run = () => send('play', seen && !document.hidden);
+      new ResizeObserver(measure).observe(canvas);
+      new IntersectionObserver(([entry]) => {
+        if (entry.isIntersecting === seen) return;
+        seen = entry.isIntersecting;
+        run();
+      }).observe(canvas);
+      document.addEventListener('visibilitychange', run);
+      if (still) return;
+
+      // The editor's sign-in layer covers this one, so listen on the page
+      addEventListener('pointermove', (e) => seen && send('brush', e.clientX, e.clientY));
+      document.documentElement.addEventListener('pointerleave', () => send('leave'));
+      const onButton = (e) => Boolean(e.target.closest?.('button[class*="LoginButton"]'));
+      for (const on of ['pointerover', 'focusin']) document.addEventListener(on, (e) => seen && send('hover', onButton(e)));
+      document.addEventListener('focusout', () => send('hover', false));
     });
-    document.documentElement.addEventListener('pointerleave', () => (from = null));
-    const onButton = (e) => e.target.closest?.('button[class*="LoginButton"]');
-    for (const on of ['pointerover', 'focusin']) document.addEventListener(on, (e) => (hover = onButton(e) ? 1 : 0));
-    document.addEventListener('focusout', () => (hover = 0));
-  };
 })();
