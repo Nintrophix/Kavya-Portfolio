@@ -446,7 +446,7 @@ function initCursor() {
       return;
     }
     cursor.classList.remove('is-hidden');
-    // Quiet controls (sound toggle, project list) keep the plain dot instead of the hover disc
+    // Quiet controls (sound toggle, project list, contributions) keep the plain dot instead of the hover disc
     if (el.closest('[data-cursor-quiet]')) {
       reset();
     } else if (link) {
