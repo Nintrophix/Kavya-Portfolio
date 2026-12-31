@@ -21,9 +21,10 @@
     <link rel="cms-config-url" type="text/yaml" href="/admin/config.yml" />
   </head>
   <body data-view="loading">
-    <!-- Sign-in backdrop. The sign-in button itself belongs to the editor. -->
-    <div class="door" id="door" hidden>
-      <canvas class="door__light" id="door-light" aria-hidden="true"></canvas>
+    <!-- Opening and sign-in backdrop. The sign-in button itself belongs to the editor. -->
+    <div class="door" id="door">
+      <canvas class="door__curtain" id="door-curtain" aria-hidden="true"></canvas>
+      <p class="door__loading" role="status">Loading</p>
       <h1 class="door__title" id="door-title" aria-label="Backstage"><span>Back</span><span>stage</span></h1>
       <div class="door__text">
         <p class="tag">Portfolio admin</p>
@@ -45,6 +46,7 @@
       <p class="home__foot"><span id="home-updated"></span><a href="/" target="_blank" rel="noopener">See the live site &#8599;</a></p>
     </main>
 
+    <script src="/admin/curtain.js"></script>
     <script src="/admin/before.js"></script>
     <!-- Decap CMS, pinned to an exact version and checked against its hash -->
     <script
@@ -53,7 +55,6 @@
       crossorigin="anonymous"
     ></script>
     <script src="/admin/preview.js"></script>
-    <script src="/admin/exposure.js"></script>
     <script src="/admin/admin.js"></script>
   </body>
 </html>
