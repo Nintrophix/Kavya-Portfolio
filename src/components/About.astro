@@ -21,7 +21,7 @@ import { about, photos, ui } from '../data/site';
             <Image
               src={photos.about.src}
               alt={photos.about.alt}
-              widths={[480, 736]}
+              widths={[480, 800, 1200, 1472]}
               sizes="(max-width: 1000px) 100vw, 56vw"
               class="bloom__img"
             />
@@ -29,7 +29,7 @@ import { about, photos, ui } from '../data/site';
             <Image
               src={photos.about.src}
               alt=""
-              widths={[480, 736]}
+              widths={[480, 800, 1200, 1472]}
               sizes="(max-width: 1000px) 100vw, 56vw"
               class="bloom__img bloom__img--lit"
             />
@@ -121,11 +121,11 @@ import { about, photos, ui } from '../data/site';
     width: 100%;
     height: 100%;
     object-fit: cover;
-    filter: contrast(1.08) brightness(0.9); /* contrast sinks the photo's black into the page */
+    filter: contrast(1.1) brightness(1); /* contrast sinks the photo's black into the page */
   }
 
   .bloom :global(.bloom__img--lit) {
-    filter: contrast(1.08) brightness(1.85) saturate(1.1);
+    filter: contrast(1.1) brightness(1.6) saturate(1.1);
     mask-image: radial-gradient(circle at var(--lx) var(--ly), #000, rgba(0, 0, 0, 0.55) 13%, transparent 32%);
   }
 

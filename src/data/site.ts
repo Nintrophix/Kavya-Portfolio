@@ -204,7 +204,6 @@ export const photos = {
   hero: photo(siteFile.heroImage),
   about: photo(aboutFile.image),
   achievements: photo(recognitionFile.image),
-  contact: photo(contactFile.image),
 };
 
 /* -------------------------------------------------------------- sections */

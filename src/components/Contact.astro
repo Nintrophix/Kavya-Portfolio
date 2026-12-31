@@ -1,12 +1,13 @@
 ---
-import { Image } from 'astro:assets';
 import Button from './Button.astro';
 import Phase from './Phase.astro';
-import { person, photos, contactCopy, ui, sections } from '../data/site';
+import MarqueeSign from './MarqueeSign.astro';
+import { person, contactCopy, ui, sections } from '../data/site';
 import { phaseFor } from '../lib/phase';
 ---
 
 <section class="section contact" id="contact" aria-labelledby="contact-title">
+  <canvas class="contact__lights" aria-hidden="true" data-lights></canvas>
   <div class="wrap contact__grid">
     <div class="contact__main">
       <p class="contact__meta" data-reveal>
@@ -58,27 +59,30 @@ import { phaseFor } from '../lib/phase';
       </ul>
     </div>
 
-    {photos.contact && (
-    <figure class="contact__photo">
-      <div class="contact__frame" data-reveal="unveil">
-      <Image
-        src={photos.contact.src}
-        alt={photos.contact.alt}
-        widths={[360, 736]}
-        sizes="(max-width: 900px) 60vw, 30vw"
-        class="photo"
-        data-drift="0.1"
-      />
-      </div>
-    </figure>
-    )}
+    <div class="contact__sign">
+      <MarqueeSign />
+    </div>
   </div>
 </section>
 
 <style>
   .contact {
-    padding-bottom: var(--s-8);
+    position: relative;
+    isolation: isolate;
+    padding-top: calc(var(--s-8) + 5.5rem);
+    scroll-margin-top: var(--header-h); /* the string lights clear the header */
+    padding-bottom: calc(var(--s-7) + 4rem);
     overflow: hidden;
+    background: radial-gradient(ellipse 60% 55% at 84% 52%, rgba(217, 140, 60, 0.13), transparent 70%);
+  }
+
+  .contact__lights {
+    position: absolute;
+    inset: 0;
+    z-index: -1;
+    width: 100%;
+    height: 100%;
+    pointer-events: none;
   }
 
   .contact__grid {
@@ -175,19 +179,12 @@ import { phaseFor } from '../lib/phase';
     color: var(--bone);
   }
 
-  .contact__photo {
-    grid-column: 9 / span 4;
-    align-self: end;
-  }
-
-  .contact__photo :global(img) {
-    width: 100%;
-    aspect-ratio: 3 / 4;
-    object-fit: cover;
-  }
-
-  .contact__frame {
-    overflow: hidden;
+  .contact__sign {
+    grid-column: 10 / span 3;
+    align-self: start;
+    justify-self: end;
+    width: min(100%, 14.5rem);
+    margin-right: var(--s-5);
   }
 
   @media (max-width: 900px) {
@@ -195,9 +192,33 @@ import { phaseFor } from '../lib/phase';
       grid-column: 1 / -1;
     }
 
-    .contact__photo {
-      grid-column: 5 / -1;
-      margin-top: var(--s-7);
+    /* Smaller screens: the sign hangs beside the title */
+    .contact__sign {
+      position: absolute;
+      top: calc(var(--s-8) + 7rem);
+      right: 1.5rem;
+      width: clamp(5rem, 18vw, 9.5rem);
+    }
+  }
+
+  @media (max-width: 600px) {
+    .contact__sign {
+      top: calc(var(--s-8) + 6.6rem);
+      right: 2.6rem;
+      width: 4.2rem;
+    }
+
+    /* Keeps the whole address on one line */
+    .contact__email {
+      font-size: min(var(--t-2xl), 6.6vw);
     }
   }
 </style>
+
+<script>
+  import { startStringLights } from '../scripts/string-lights';
+
+  const canvas = document.querySelector<HTMLCanvasElement>('[data-lights]');
+  const sign = document.querySelector('[data-sign]');
+  if (canvas) startStringLights(canvas, () => sign?.classList.add('is-lit'));
+</script>

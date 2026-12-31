@@ -851,28 +851,6 @@
               "label": "CV link text",
               "name": "resumeLabel",
               "widget": "string"
-            },
-            {
-              "label": "Photo",
-              "name": "image",
-              "widget": "object",
-              "required": false,
-              "collapsed": false,
-              "fields": [
-                {
-                  "label": "Image",
-                  "name": "src",
-                  "widget": "image",
-                  "required": false,
-                  "choose_url": false
-                },
-                {
-                  "label": "Description of the photo, for screen readers",
-                  "name": "alt",
-                  "widget": "string",
-                  "required": false
-                }
-              ]
             }
           ]
         }

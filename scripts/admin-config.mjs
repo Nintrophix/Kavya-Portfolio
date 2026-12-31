@@ -231,7 +231,6 @@ const config = {
             hint: 'Upload a PDF to show a download link. Remove it to hide the link.',
           },
           str('CV link text', 'resumeLabel'),
-          photo('Photo'),
         ]),
       ],
     },

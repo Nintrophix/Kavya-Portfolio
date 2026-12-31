@@ -1,0 +1,212 @@
+---
+/**
+ * A bulb-lit fairground sign that reads CONTACT, bracketed to the right edge.
+ * Drawn entirely in SVG. The bulbs are split into four layers and only the
+ * layers' opacity animates, so the chasing lights cost almost nothing.
+ */
+import { signLetters } from '../lib/sign-letters';
+import { phasePath } from '../lib/phase';
+
+const word = [...'CONTACT'];
+const W = 440;
+const H = 960;
+const cx = 250;
+
+// Outline of the sign, 24px outside the panel: round top, column, foot to the left
+type Pt = { x: number; y: number; nx: number; ny: number };
+const ring = { y: 130, r: 116 };
+const half = 86;
+const join = ring.y + Math.sqrt(ring.r ** 2 - half ** 2);
+const edges: [number, number, number, number, number, number][] = [
+  [336, join, 336, 924, 1, 0],
+  [336, 924, 72, 924, 0, 1],
+  [72, 924, 72, 776, -1, 0],
+  [72, 776, 164, 776, 0, -1],
+  [164, 776, 164, join, -1, 0],
+];
+const bulbs: Pt[] = [];
+const from = Math.PI / 2 + Math.asin(half / ring.r);
+const sweep = 2 * Math.PI - 2 * Math.asin(half / ring.r);
+const arcCount = 20;
+for (let i = 0; i <= arcCount; i++) {
+  const a = from + (sweep * i) / arcCount;
+  bulbs.push({ x: cx + Math.cos(a) * ring.r, y: ring.y + Math.sin(a) * ring.r, nx: Math.cos(a), ny: Math.sin(a) });
+}
+for (const [x0, y0, x1, y1, nx, ny] of edges) {
+  const n = Math.round(Math.hypot(x1 - x0, y1 - y0) / 27);
+  for (let i = 1; i <= n; i++) {
+    if (nx === -1 && y1 < 400 && i === n) continue; // meets the first bulb of the ring
+    bulbs.push({ x: x0 + ((x1 - x0) * i) / n, y: y0 + ((y1 - y0) * i) / n, nx, ny });
+  }
+}
+const f = (n: number) => n.toFixed(1);
+const layers = [0, 1, 2, 3].map((l) => bulbs.filter((_, i) => i % 4 === l));
+
+const panel = (o: number) => {
+  const r = 92 - o;
+  const h = 62 - o;
+  const y = ring.y + Math.sqrt(r ** 2 - h ** 2);
+  const k = 14 - o / 2;
+  return `M${cx - h} ${f(y)}A${r} ${r} 0 1 1 ${cx + h} ${f(y)}V${900 - o - k}Q${cx + h} ${900 - o} ${cx + h - k} ${900 - o}H${96 + o + k}Q${96 + o} ${900 - o} ${96 + o} ${900 - o - k}V${800 + o + k}Q${96 + o} ${800 + o} ${96 + o + k} ${800 + o}H${cx - h - k}Q${cx - h} ${800 + o} ${cx - h} ${800 + o - k}Z`;
+};
+---
+
+<div class="sign" aria-hidden="true" data-sign>
+  <svg class="sign__base" viewBox={`0 0 ${W} ${H}`} focusable="false">
+    <defs>
+      <pattern id="sign-stripes" width="12" height="12" patternUnits="userSpaceOnUse">
+        <rect width="12" height="12" fill="#10162c" />
+        <rect width="6" height="12" fill="#1f2f63" />
+      </pattern>
+      <radialGradient id="sign-shade" cx="50%" cy="40%" r="75%">
+        <stop offset="0.4" stop-color="#0e0b09" stop-opacity="0" />
+        <stop offset="1" stop-color="#0e0b09" stop-opacity="0.6" />
+      </radialGradient>
+      <linearGradient id="sign-metal" x1="0" x2="1">
+        <stop offset="0" stop-color="#5a3f22" />
+        <stop offset="0.5" stop-color="#1d130c" />
+        <stop offset="1" stop-color="#4a331c" />
+      </linearGradient>
+      <radialGradient id="sign-glass" cx="38%" cy="32%" r="75%">
+        <stop offset="0" stop-color="#e9ae66" />
+        <stop offset="0.55" stop-color="#9a5a22" />
+        <stop offset="1" stop-color="#4a270e" />
+      </radialGradient>
+      <radialGradient id="sign-halo">
+        <stop offset="0" stop-color="#ffe2a8" stop-opacity="0.85" />
+        <stop offset="0.3" stop-color="#ffb650" stop-opacity="0.38" />
+        <stop offset="1" stop-color="#ff9a30" stop-opacity="0" />
+      </radialGradient>
+    </defs>
+
+    <g class="sign__bracket">
+      {[250, 330, 410, 490, 570, 650].map((y) => <path d={`M320 ${y}H1400`} />)}
+      {[385, 470, 1100].map((x) => <path d={`M${x} 244V656`} />)}
+      {[250, 330, 410, 490, 570].map((y) => <path class="thin" d={`M385 ${y}L470 ${y + 80}M470 ${y}L385 ${y + 80}`} />)}
+    </g>
+
+    {bulbs.map((b) => <path class="sign__socket" d={`M${f(b.x - b.nx * 25)} ${f(b.y - b.ny * 25)}L${f(b.x - b.nx * 7)} ${f(b.y - b.ny * 7)}`} />)}
+    {bulbs.map((b) => <circle cx={f(b.x)} cy={f(b.y)} r="9.5" fill="url(#sign-glass)" />)}
+
+    <path d={panel(0)} fill="url(#sign-metal)" />
+    <path d={panel(9)} fill="#0b0806" stroke="#7a5630" stroke-width="1.5" />
+    <path d={panel(14)} fill="url(#sign-stripes)" />
+    <path d={panel(14)} fill="url(#sign-shade)" />
+    <circle cx={cx} cy={ring.y} r="68" fill="#0c0908" stroke="#7a5630" stroke-width="2" />
+    <g class="sign__off">
+      {word.map((c, i) => <path transform={`translate(${cx} ${256 + i * 80})`} d={signLetters[c]} />)}
+    </g>
+  </svg>
+
+  <svg class="sign__type" viewBox={`0 0 ${W} ${H}`} focusable="false">
+    <defs>
+      <linearGradient id="sign-gold" x1="0" y1="0" x2="0" y2="1">
+        <stop offset="0" stop-color="#fff0a8" />
+        <stop offset="0.5" stop-color="#f6cf4e" />
+        <stop offset="1" stop-color="#e2a52c" />
+      </linearGradient>
+    </defs>
+    <g transform={`translate(${cx - 54} ${ring.y - 54}) scale(4.5)`}><path class="sign__glyph" d={phasePath(0.3)} style="--i:0" /></g>
+    {word.map((c, i) => <path class="sign__glyph" transform={`translate(${cx} ${256 + i * 80})`} d={signLetters[c]} style={`--i:${i + 1}`} />)}
+    <path class="sign__glyph" d="M278 850H146M174 826L144 850L174 874" fill="none" stroke="url(#sign-gold)" stroke-width="9" stroke-linecap="round" stroke-linejoin="round" style="--i:8" />
+  </svg>
+
+  {
+    layers.map((layer, l) => (
+      <svg class="sign__bulbs" viewBox={`0 0 ${W} ${H}`} focusable="false" style={`--l:${l}`}>
+        {layer.map((b) => <circle cx={f(b.x)} cy={f(b.y)} r="34" fill="url(#sign-halo)" />)}
+        {layer.map((b) => <circle cx={f(b.x)} cy={f(b.y)} r="8.5" fill="#fff6dc" />)}
+      </svg>
+    ))
+  }
+</div>
+
+<style>
+  .sign {
+    position: relative;
+    aspect-ratio: 440 / 960;
+    pointer-events: none;
+  }
+
+  .sign svg {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    overflow: visible;
+  }
+
+  .sign__bracket {
+    fill: none;
+    stroke: #4a3423;
+    stroke-width: 9;
+  }
+
+  .sign__bracket .thin {
+    stroke-width: 3;
+  }
+
+  .sign__socket {
+    stroke: #2a1c12;
+    stroke-width: 9;
+  }
+
+  .sign__off {
+    fill: #4b4a34;
+  }
+
+  .sign__glyph {
+    fill: url(#sign-gold);
+  }
+
+  .sign__glyph[fill='none'] {
+    fill: none;
+  }
+
+  .sign__type {
+    filter: drop-shadow(0 0 6px rgba(246, 200, 78, 0.55));
+  }
+
+  .sign__bulbs {
+    opacity: 0.25;
+    transition: opacity 0.6s var(--ease-out);
+  }
+
+  .sign__bulbs:nth-of-type(odd) {
+    opacity: 0.9;
+  }
+
+  /* Switched off until the section is on screen, then letters come on top to bottom */
+  :global(.js) .sign:not(:global(.is-lit)) .sign__bulbs,
+  :global(.js) .sign:not(:global(.is-lit)) .sign__glyph {
+    opacity: 0;
+    animation: none;
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .sign__glyph {
+      animation: sign-strike 0.5s linear backwards;
+      animation-delay: calc(var(--i) * 90ms);
+    }
+
+    /* One lit bulb in four travels round the sign; slow and soft, never a strobe */
+    .sign__bulbs {
+      animation: sign-chase 2.8s ease-in-out infinite;
+      animation-delay: calc(var(--l) * 0.7s + 0.6s);
+      animation-fill-mode: backwards;
+      will-change: opacity;
+    }
+  }
+
+  @keyframes sign-strike {
+    0% { opacity: 0; }
+    30% { opacity: 0.8; }
+    50% { opacity: 0.25; }
+    100% { opacity: 1; }
+  }
+
+  @keyframes sign-chase {
+    0%, 60%, 100% { opacity: 0.12; }
+    15%, 35% { opacity: 1; }
+  }
+</style>
