@@ -23,7 +23,7 @@ import { person, photos, meta, ui, isVisible } from '../data/site';
     </h1>
 
     {photos.hero && (
-    <figure class="hero__moon">
+    <figure class="hero__moon" data-moon>
       <div class="moon" data-scroll-y="0.28">
         <Image
           src={photos.hero.src}
@@ -34,6 +34,7 @@ import { person, photos, meta, ui, isVisible } from '../data/site';
           fetchpriority="high"
           class="moon__img photo"
         />
+        <canvas class="moon__shade" data-moon-shade aria-hidden="true"></canvas>
       </div>
     </figure>
     )}
@@ -52,6 +53,11 @@ import { person, photos, meta, ui, isVisible } from '../data/site';
 
   </div>
 </section>
+
+<script>
+  import { startMoonrise } from '../scripts/moonrise';
+  startMoonrise();
+</script>
 
 <style>
   .hero {
@@ -174,7 +180,18 @@ import { person, photos, meta, ui, isVisible } from '../data/site';
     transition: filter 1.2s var(--ease-out);
   }
 
-  /* Hover: the moon waxes to full, lifts slightly and catches the lamp light */
+  /* Moonlight on the night around it, growing with the phase while loading */
+  .hero__moon::before {
+    content: '';
+    position: absolute;
+    inset: -22%;
+    border-radius: 50%;
+    background: radial-gradient(closest-side, rgba(236, 214, 170, 0.17) 60%, rgba(236, 214, 170, 0.05) 80%, transparent);
+    opacity: var(--lit, 1);
+    pointer-events: none;
+  }
+
+  /* Hover: the moon lifts slightly and catches the lamp light */
   .hero__moon:hover {
     filter: drop-shadow(0 0 3.5rem rgba(217, 171, 95, 0.22));
   }
@@ -189,16 +206,30 @@ import { person, photos, meta, ui, isVisible } from '../data/site';
     transition: scale 1.2s var(--ease-out);
   }
 
-  /* Terminator shadow: a waxing gibbous at rest */
+  /* Soft edge, so the full moon still reads as a sphere */
   .moon::after {
     content: '';
     position: absolute;
     inset: 0;
     border-radius: 50%;
-    box-shadow: inset -9vw 0 7vw -1vw rgba(14, 11, 9, 0.88);
+    box-shadow: inset -1.6vw -0.6vw 3.4vw -0.6vw rgba(14, 11, 9, 0.7);
     transition: box-shadow 1.4s var(--ease-out);
     pointer-events: none;
   }
+
+  /* The unlit part of the moon while loading */
+  .moon__shade {
+    display: none;
+    position: absolute;
+    inset: -1px;
+    width: calc(100% + 2px);
+    height: calc(100% + 2px);
+  }
+
+  :global(.is-loading) .moon__shade {
+    display: block;
+  }
+
 
   .hero__moon:hover .moon {
     scale: 1.03;

@@ -8,7 +8,7 @@ import Skills from '../components/Skills.astro';
 import Education from '../components/Education.astro';
 import Achievements from '../components/Achievements.astro';
 import Contact from '../components/Contact.astro';
-import { person, fullName, meta, education, experience, isVisible } from '../data/site';
+import { person, fullName, meta, photos, education, experience, isVisible } from '../data/site';
 
 const site = Astro.site!;
 const current = experience.find((r) => /present|current|now/i.test(r.end));
@@ -47,7 +47,7 @@ const schema = [
 ];
 ---
 
-<Base path="/" schema={schema} rail>
+<Base path="/" schema={schema} rail moonrise={Boolean(photos.hero)}>
   <Hero />
   {isVisible('about') && <About />}
   {isVisible('experience') && <Experience />}

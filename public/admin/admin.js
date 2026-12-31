@@ -120,8 +120,10 @@
 
   // Follows what the editor has on screen, not the address: if someone goes back
   // and then chooses to stay with unpublished changes, the two can differ.
-  let lit = false;
+  const OPENING = 2000; // how long the curtain is shown before anything else, in ms
+  let opened = false;
   function route() {
+    if (!opened && performance.now() - ADMIN_OPENED < OPENING) return;
     const root = $('nc-root');
     const view = root?.querySelector('[class*="AuthenticationPage"]')
       ? 'door'
@@ -132,19 +134,13 @@
           : 'editor';
     const entry = location.hash.match(/\/entries\/([a-z]+)/)?.[1];
     if (entry && view === 'editor') store(LAST, entry);
+    // Still loading after the opening: keep the curtain up until the editor is there
+    if (!opened && view === 'loading') return;
+    opened = true;
     if (document.body.dataset.view === view) return;
     document.body.dataset.view = view;
     $('door').hidden = view !== 'door';
     $('home').hidden = view !== 'home';
-    if (view === 'door' && !lit) {
-      lit = true;
-      document.fonts
-        .load('100px "Instrument Serif"', 'Backstage')
-        .then(() => startExposure($('door-light'), $('door-title')))
-        .catch(() => {
-          /* The title still stands without its light */
-        });
-    }
     if (view === 'home') {
       renderResume();
       scrollTo(0, 0);
@@ -189,5 +185,5 @@
   CMS.init();
   new MutationObserver(route).observe(document.body, { childList: true, subtree: true });
   addEventListener('hashchange', route);
-  route();
+  setTimeout(route, Math.max(0, OPENING - (performance.now() - ADMIN_OPENED)) + 10);
 })();
