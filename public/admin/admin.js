@@ -120,10 +120,11 @@
 
   // Follows what the editor has on screen, not the address: if someone goes back
   // and then chooses to stay with unpublished changes, the two can differ.
-  const OPENING = 2000; // how long the curtain is shown before anything else, in ms
+  let ready = false; // the opening has played to the end
   let opened = false;
+  let leaving = 0;
   function route() {
-    if (!opened && performance.now() - ADMIN_OPENED < OPENING) return;
+    if (!ready) return;
     const root = $('nc-root');
     const view = root?.querySelector('[class*="AuthenticationPage"]')
       ? 'door'
@@ -139,7 +140,12 @@
     opened = true;
     if (document.body.dataset.view === view) return;
     document.body.dataset.view = view;
-    $('door').hidden = view !== 'door';
+    // The curtain fades away over the next screen instead of vanishing
+    clearTimeout(leaving);
+    const door = $('door');
+    door.classList.toggle('is-leaving', view !== 'door');
+    if (view === 'door') door.hidden = false;
+    else leaving = setTimeout(() => (door.hidden = true), 700);
     $('home').hidden = view !== 'home';
     if (view === 'home') {
       renderResume();
@@ -185,5 +191,10 @@
   CMS.init();
   new MutationObserver(route).observe(document.body, { childList: true, subtree: true });
   addEventListener('hashchange', route);
-  setTimeout(route, Math.max(0, OPENING - (performance.now() - ADMIN_OPENED)) + 10);
+  const begin = () => {
+    ready = true;
+    route();
+  };
+  CURTAIN_PLAYED.then(begin);
+  setTimeout(begin, 6000); // never keep anyone waiting on an animation
 })();

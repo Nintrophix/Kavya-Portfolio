@@ -42,16 +42,20 @@ html body { margin: 0; min-width: 0; background: var(--ink); color: var(--bone);
   --edge: clamp(1.25rem, 3.6vw, 4rem);
   --title: min(calc((100vw - 2 * var(--edge)) / 3.04), 58vh);
 }
-.door { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: linear-gradient(transparent 60%, var(--ink)), repeating-linear-gradient(90deg, #14070a 0, #35101a 4vw, #14070a 8vw); }
-.door__curtain { position: absolute; inset: 0; width: 100%; height: 100%; opacity: 0; }
-.door__curtain.is-on { opacity: 1; }
+.door { position: fixed; inset: 0; overflow: hidden; pointer-events: none; background: var(--ink); }
+.door:not(.has-curtain) { background: linear-gradient(transparent 60%, var(--ink)), repeating-linear-gradient(90deg, #14070a 0, #35101a 4vw, #14070a 8vw); }
+.door__curtain { position: absolute; inset: 0; width: 100%; height: 100%; }
+.door:not(.has-curtain) .door__curtain { opacity: 0; }
+/* Fades out over the dashboard once someone is signed in */
+.door.is-leaving { z-index: 20; opacity: 0; transition: opacity 0.65s ease; }
+.door.is-leaving .door__title, .door.is-leaving .door__text { opacity: 0; transition: opacity 0.2s; }
 .door .door__title { position: absolute; left: var(--edge); bottom: calc(9rem + 4vh); width: max-content; margin: 0 0 0 -0.02em; padding: 0.1em 0.06em 0.24em 0; font-size: var(--title); line-height: 0.74; letter-spacing: -0.035em; color: var(--bone); background: linear-gradient(#fffaf0 20%, var(--bone) 58%, #dfd2ba 90%); -webkit-background-clip: text; background-clip: text; -webkit-text-fill-color: transparent; filter: drop-shadow(-0.03em 0.03em 0.05em rgba(8, 2, 3, 0.7)); }
 /* Opening: the lights come up on the curtain while a hairline fills */
 .door .door__loading { position: absolute; left: var(--edge); bottom: var(--edge); width: min(15rem, 60vw); margin: 0; padding-bottom: 0.7rem; font-family: var(--serif); font-size: 1.5rem; font-style: italic; color: var(--bone); }
 .door__loading::before, .door__loading::after { content: ''; position: absolute; left: 0; bottom: 0; width: 100%; height: 1px; background: var(--line); }
 .door__loading::after { background: var(--lamp); transform-origin: left; animation: fill 2s linear both; }
 body[data-view='loading'] #nc-root, body[data-view='loading'] .door__title, body[data-view='loading'] .door__text { visibility: hidden; }
-body:not([data-view='loading']) .door__loading { display: none; }
+body:not([data-view='loading']) .door__loading { opacity: 0; visibility: hidden; transition: opacity 0.35s ease, visibility 0s 0.35s; }
 .door__text { position: absolute; left: var(--edge); bottom: var(--edge); }
 .door .door__lede { margin: 0.8rem 0 0; max-width: 27ch; font-family: var(--serif); font-size: clamp(1.4rem, 1.1rem + 0.95vw, 2.1rem); line-height: 1.14; color: var(--bone); text-wrap: balance; }
 
@@ -121,11 +125,12 @@ body:not([data-view='loading']) .door__loading { display: none; }
 
 @media (prefers-reduced-motion: no-preference) {
   .card { animation: rise 0.5s var(--out) backwards; animation-delay: calc(var(--i) * 35ms); }
-  body[data-view='door'] .door__title { animation: develop 1.2s var(--out) backwards; }
-  body[data-view='door'] .door__text, body[data-view='door'] button[class*='LoginButton'] { animation: rise 0.7s var(--out) 0.2s backwards; }
-  body[data-view='door'] button[class*='LoginButton'] { animation-delay: 0.3s; }
+  body[data-view='door'] .door__title { animation: develop 1.3s cubic-bezier(0.4, 0, 0.2, 1) 0.1s backwards; }
+  body[data-view='door'] .door__text, body[data-view='door'] button[class*='LoginButton'], body[data-view='door'] [class*='GoBackButton'] { animation: rise 0.9s var(--out) 0.45s backwards; }
+  body[data-view='door'] button[class*='LoginButton'] { animation-delay: 0.6s; }
+  .door__loading { animation: develop 0.5s ease backwards; }
 }
-@media (prefers-reduced-motion: reduce) { .card__link, .card__art img, .resume i { transition: none !important; } }
+@media (prefers-reduced-motion: reduce) { .door, .door * { transition: none !important; } .door__loading::after { animation: none !important; } .card__link, .card__art img, .resume i { transition: none !important; } }
 @keyframes rise { from { opacity: 0; transform: translateY(14px); } }
 @keyframes fill { from { transform: scaleX(0); } }
 @keyframes develop { from { opacity: 0; } }
@@ -145,7 +150,7 @@ body [class*='AuthenticationPage'] button[class*='LoginButton'] svg, body [class
 body [class*='AuthenticationPage'] button[class*='LoginButton']:hover { background: #ecc27a; }
 body [class*='AuthenticationPage'] button[class*='LoginButton']:active { transform: scale(0.96); }
 body [class*='AuthenticationPage'] [class*='GoBackButton'] { position: static; margin: 0; color: var(--bone-2); }
-body [class*='AuthenticationPage'] [class*='GoBackButton'] [class*='ButtonText'] { opacity: 1 !important; visibility: visible !important; transform: none !important; margin: 0 0 0 0.5rem; white-space: nowrap; }
+body [class*='AuthenticationPage'] [class*='GoBackButton'] [class*='ButtonText'] { opacity: 1 !important; transform: none !important; margin: 0 0 0 0.5rem; white-space: nowrap; }
 body [class*='AuthenticationPage'] [class*='GoBackButton']:hover * { color: var(--lamp); }
 body [class*='AuthenticationPage'] [class*='GoBackButton'] p, body [class*='AuthenticationPage'] [class*='ButtonText'] { color: var(--bone-2); }
 body [class*='AuthenticationPage'] p { color: var(--signal); }
