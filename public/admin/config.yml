@@ -27,7 +27,7 @@
       "label": "Portfolio",
       "description": "Everything on the portfolio page, one section at a time. After saving, the live site updates in about a minute.",
       "editor": {
-        "preview": false
+        "preview": true
       },
       "files": [
         {

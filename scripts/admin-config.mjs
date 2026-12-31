@@ -72,7 +72,7 @@ const config = {
       name: 'portfolio',
       label: 'Portfolio',
       description: 'Everything on the portfolio page, one section at a time. After saving, the live site updates in about a minute.',
-      editor: { preview: false },
+      editor: { preview: true },
       files: [
         file('site', 'Intro and name', [
           str('First name', 'firstName', { hint: 'Shown large at the top of the page.' }),

@@ -5,25 +5,55 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="robots" content="noindex, nofollow" />
     <meta name="referrer" content="no-referrer" />
+    <meta name="theme-color" content="#0e0b09" />
     <!--
-      Content Security Policy for the editor: only the pinned editor script may
-      run, and data may only go to this site and GitHub's API (localhost:8081
-      is the optional local editing server).
+      Content Security Policy for the editor: only the pinned editor script and
+      this site's own files may run, and data may only go to this site and
+      GitHub's API (localhost:8081 is the optional local editing server).
     -->
     <meta
       http-equiv="content-security-policy"
       content="default-src 'self'; script-src 'self' https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js; style-src 'self' 'unsafe-inline'; img-src 'self' data: blob: https://avatars.githubusercontent.com https://raw.githubusercontent.com; font-src 'self' data:; connect-src 'self' https://api.github.com http://localhost:8081; media-src 'self' blob:; frame-src 'self' blob:; worker-src 'self' blob:; object-src 'none'; base-uri 'self'; form-action 'self'"
     />
-    <title>Portfolio admin</title>
+    <title>Backstage | Portfolio admin</title>
     <link rel="icon" href="/favicon.svg" type="image/svg+xml" />
+    <link rel="stylesheet" href="/admin/admin.css" />
     <link rel="cms-config-url" type="text/yaml" href="/admin/config.yml" />
   </head>
-  <body>
+  <body data-view="loading">
+    <!-- Sign-in backdrop. The sign-in button itself belongs to the editor. -->
+    <div class="door" id="door" hidden>
+      <canvas class="door__light" id="door-light" aria-hidden="true"></canvas>
+      <h1 class="door__title" id="door-title" aria-label="Backstage"><span>Back</span><span>stage</span></h1>
+      <div class="door__text">
+        <p class="tag">Portfolio admin</p>
+        <p class="door__lede">Change the words, swap the pictures, add something new. No code needed.</p>
+      </div>
+    </div>
+
+    <!-- Dashboard, shown in place of the editor's own section list -->
+    <main class="home" id="home" hidden>
+      <header class="home__head">
+        <div>
+          <p class="tag" id="home-date"></p>
+          <h1 id="home-hello">Hello.</h1>
+          <p class="home__lede">Pick a section to edit. Press Publish when you are done, and the live site updates in about a minute.</p>
+        </div>
+      </header>
+      <a class="resume" id="resume" hidden><span class="tag">Pick up where you left off</span><strong></strong><i aria-hidden="true">&rarr;</i></a>
+      <nav aria-label="Sections"><ul class="cards" id="cards"></ul></nav>
+      <p class="home__foot"><span id="home-updated"></span><a href="/" target="_blank" rel="noopener">See the live site &#8599;</a></p>
+    </main>
+
+    <script src="/admin/before.js"></script>
     <!-- Decap CMS, pinned to an exact version and checked against its hash -->
     <script
       src="https://unpkg.com/decap-cms@3.19.0/dist/decap-cms.js"
       integrity="sha384-MAdObDadoqoePDQvPhzv1agDE3KloGTIeks4xnidQUtcLLejonvqG0S6cAMuNa2D"
       crossorigin="anonymous"
     ></script>
+    <script src="/admin/preview.js"></script>
+    <script src="/admin/exposure.js"></script>
+    <script src="/admin/admin.js"></script>
   </body>
 </html>
